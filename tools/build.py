@@ -200,7 +200,7 @@ def render_quotes(page=None):
 
 
 def render_body(page):
-    parts = [f'''    <nav class="breadcrumb" aria-label="U bent hier"><a href="/">Startpagina</a><span aria-hidden="true">/</span><span>{escape(page['heading'])}</span></nav>
+    parts = [f'''    <nav class="breadcrumb" aria-label="U bent hier"><a href="/">Startpagina</a><span aria-hidden="true">/</span><span>{escape(page.get('crumb') or page['heading'])}</span></nav>
     <section class="hero">
       <h1>{escape(page['heading'])}</h1>
       <p class="tagline">{escape(page['intro'])}</p>
