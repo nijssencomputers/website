@@ -278,7 +278,9 @@ def outputs():
                 '<span>·</span>'
                 '<a href="/computerhulp-aan-huis-voorburg">Voorburg</a>'
                 '<span>·</span>'
-                '<a href="/computerhulp-aan-huis-voorschoten">Voorschoten</a></p>\n'
+                '<a href="/computerhulp-aan-huis-voorschoten">Voorschoten</a>'
+                '<span>·</span>'
+                '<a href="/computer-laptop-reparatie-leidschendam-voorburg">Computer- en laptopreparatie</a></p>\n'
             )
         if page.get('related'):
             related = list(page['related'])
