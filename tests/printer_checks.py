@@ -37,11 +37,16 @@ def main():
     # The 1 December brief explicitly replaces the former homepage freeze and
     # removes Voorschoten from the shared menu. Protect facts, assets and the
     # existing detail-page bodies instead of freezing an obsolete release.
-    baseline='ad6ded26db361ec1465aca9f226281a6873bc2ef'
-    for name in ['src/pages.json','src/layout.html','nav.js','analytics-events.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
+    baseline='0e69cc06b5a0a5b7cbb5fbb25c421547a2e0157a'
+    repair_slug='computer-laptop-reparatie-leidschendam-voorburg'
+    old_pages=json.loads(subprocess.check_output(['git','show',baseline+':src/pages.json'],cwd=ROOT))
+    assert [p for p in pages if p['slug']!=repair_slug]==[p for p in old_pages if p['slug']!=repair_slug], 'Only the assigned repair page may change content'
+    for name in ['src/home.html','index.html','nav.js','analytics-events.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
         before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)
         assert (ROOT/name).read_bytes()==before,('onbedoelde wijziging buiten homepage-opdracht',name)
     for page in pages:
+        if page['slug']==repair_slug:
+            continue  # Explicit 1 December follow-up: repair copy may change.
         name=page['slug']+'.html'
         before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT).decode()
         def main(html):
