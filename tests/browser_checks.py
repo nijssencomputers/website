@@ -77,7 +77,7 @@ def main():
                     const h=document.querySelector('h1');
                     return {width:document.documentElement.clientWidth, scroll:document.documentElement.scrollWidth,
                       h1Height:h.getBoundingClientRect().height, line:parseFloat(getComputedStyle(h).lineHeight),
-                      targets:Array.from(document.querySelectorAll('.cta-button')).map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height})),
+                      targets:Array.from(document.querySelectorAll('.cta-button')).filter(x=>x.getClientRects().length).map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height})),
                       offscreen:Array.from(document.querySelectorAll('main *, .site-header-inner, .footer-inner')).filter(x=>{
                         const r=x.getBoundingClientRect(); return r.width>0 && (r.right>innerWidth+1||r.left< -1);
                       }).slice(0,4).map(x=>x.tagName+'.'+x.className)
@@ -97,7 +97,11 @@ def main():
                 page.set_viewport_size({'width':width,'height':844})
                 load_page(page,slug)
                 page.evaluate("document.documentElement.style.fontSize='200%'")
+                # Wait for the resized layout/scrollable overflow to settle before measuring.
+                page.evaluate("() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
                 size=page.evaluate('({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth})')
+                if size['scroll']>size['width']+1:
+                    size['nodes']=page.evaluate("() => [...document.querySelectorAll('body *')].filter(e=>{let r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)}).map(e=>({tag:e.tagName,cls:e.className,text:e.textContent.slice(0,40),right:e.getBoundingClientRect().right}))")
                 check(size['scroll']<=size['width']+1,f'{slug} {width} 200% text: horizontal overflow {size}')
                 result['enlarged_text_cases']+=1
         # Disclosure navigation: keyboard, escape, same-page focus and resize.
@@ -128,7 +132,7 @@ def main():
         check(regio.get_attribute('aria-expanded')=='false','Regio should start closed')
         regio.focus();page.keyboard.press('Enter')
         check(regio.get_attribute('aria-expanded')=='true' and page.locator('.nav-regio-menu').is_visible(),'Enter does not open Regio')
-        check(page.locator('.nav-regio-group').count()==3,'Regio should have three town groups')
+        check(page.locator('.nav-regio-group').count()==2,'Regio should have two town groups per 1 December brief')
         check(page.locator('.nav-regio-overview').is_visible() and page.locator('.nav-regio-overview').get_attribute('href')=='/#werkgebied','Werkgebied overview missing from Regio panel')
         check(page.locator('.nav-regio-hub').first.inner_text()=='Leidschendam','Town hub is not the first group heading')
         check(page.locator('#site-nav > *').evaluate_all("els=>els.map(e=>e.classList.contains('nav-regio')?'Regio':e.textContent.trim())")==['Hulp','Tarieven','Over mij','Contact','Regio'],'Top-level nav order changed')
@@ -140,7 +144,7 @@ def main():
         regio.click()
         box=page.locator('.nav-regio-menu').bounding_box()
         check(box and box['x']>=-1 and box['x']+box['width']<=1025,f'Regio panel leaves 1024 viewport {box}')
-        check(page.locator('.nav-regio-group').count()==3 and page.locator('.nav-regio-overview').is_visible(),'Regio panel incomplete at 1024')
+        check(page.locator('.nav-regio-group').count()==2 and page.locator('.nav-regio-overview').is_visible(),'Regio panel incomplete at 1024')
         page.keyboard.press('Escape')
         page.set_viewport_size({'width':390,'height':844})
         load_page(page,'/')
@@ -155,7 +159,7 @@ def main():
         town.click()
         check(town.get_attribute('aria-expanded')=='true' and page.locator('#regio-town-leidschendam').is_visible(),'Town accordion does not open')
         check(page.locator('#regio-town-leidschendam a').count()>=4,'Leidschendam services missing from accordion')
-        result['checks'].append('Regio menu: desktop keyboard, three town groups, mobile accordion')
+        result['checks'].append('Regio menu: desktop keyboard, two town groups, mobile accordion')
         # Homepage help and area are not controls disguised as text.
         load_page(page,'/')
         check(page.locator('#direct-hulp a, #direct-hulp button, #direct-hulp [tabindex], #werkgebied a, #voor-wie a').count()==0,'Homepage choices are still interactive')

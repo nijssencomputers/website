@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://www.nijssencomputers.nl'
-VERSION = '20261013-cls1'
+VERSION = '20261201-bellen'
 TOWN_ORDER = ('Leidschendam', 'Voorburg', 'Voorschoten')
 SERVICE_ORDER = (
     ('computerhulp-aan-huis', 'Computerhulp aan huis'),
@@ -45,7 +45,7 @@ def regio_groups(pages=None):
     by_city = {}
     for page in pages:
         city = page.get('city')
-        if not city:
+        if not city or city == 'Voorschoten':
             continue
         by_city.setdefault(city, []).append(page)
     cities = [city for city in TOWN_ORDER if city in by_city]
@@ -134,8 +134,10 @@ def data_for(page):
         'founder': {'@type': 'Person', 'name': 'Jeroen Nijssen'}, 'foundingDate': '2008',
         'image': BASE + '/jeroen.png',
         'address': {'@type': 'PostalAddress', 'addressLocality': 'Leidschendam', 'addressCountry': 'NL'},
-        'areaServed': ['Leidschendam', 'Voorburg', 'Voorschoten']
+        'areaServed': ['Leidschendam', 'Voorburg']
     }
+    if not page['slug']:
+        business.pop('address', None)
     graph = [business,
         {'@type': 'WebSite', '@id': BASE+'/#website', 'name': 'Nijssen Computers', 'url': BASE+'/', 'publisher': {'@id': BASE+'/#bedrijf'}, 'inLanguage': 'nl-NL'},
         {'@type': 'WebPage', '@id': url+'#webpagina', 'url': url, 'name': page['title'], 'description': page['description'], 'inLanguage': 'nl-NL', 'isPartOf': {'@id': BASE+'/#website'}, 'about': {'@id': BASE+'/#bedrijf'}}]
@@ -263,8 +265,8 @@ def outputs():
     template = Template((ROOT/'src/layout.html').read_text(encoding='utf-8'))
     pages = json.loads((ROOT/'src/pages.json').read_text(encoding='utf-8'))
     content_pages = list(pages)
-    pages.insert(0, {'slug': '', 'title': 'Computerhulp & reparatie aan huis Leidschendam, Voorburg',
-        'description': 'Computerhulp en computer- of laptopreparatie aan huis in Leidschendam, Voorburg en Voorschoten. Sinds 2008. Apple, Windows, Linux en wifi. €60 per uur.'})
+    pages.insert(0, {'slug': '', 'title': 'Computer expert Leidschendam | Bel Jeroen: 06 24382361',
+        'description': 'U belt, ik kom langs. Computerhulp voor particulieren en kleine bedrijven in Leidschendam en Voorburg. Sinds 2008. Particulier €60 per uur. Bel 06 24382361.'})
     regio_nav = render_regio_nav(content_pages)
     result = {}
     for page in pages:
@@ -278,8 +280,7 @@ def outputs():
                 '<span>·</span>'
                 '<a href="/computerhulp-aan-huis-voorburg">Voorburg</a>'
                 '<span>·</span>'
-                '<a href="/computerhulp-aan-huis-voorschoten">Voorschoten</a>'
-                '<span>·</span>'
+
                 '<a href="/computer-laptop-reparatie-leidschendam-voorburg">Computer- en laptopreparatie</a></p>\n'
             )
         if page.get('related'):
@@ -296,6 +297,10 @@ def outputs():
             og_url_tag=f'<meta property="og:url" content="{BASE+('/' if home else '/'+page['slug'])}">',
             robots_tag='', version=VERSION, body_class='homepage' if home else 'detailpage',
             structured_data=data_for(page), structured_data_script=f'<script type="application/ld+json">{data_for(page)}</script>', body=body, related=related, regio_nav=regio_nav)
+        if home:
+            # Keep existing town pages, but never link Voorschoten from the homepage.
+            import re
+            result[name] = re.sub(r'^.*<a href="/[^"\n]*voorschoten[^"\n]*">.*</a>\n', '', result[name], flags=re.M)
     not_found_body = render_404_body()
     result['404.html'] = template.substitute(
         title='Pagina niet gevonden | Nijssen Computers',
