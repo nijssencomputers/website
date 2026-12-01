@@ -34,21 +34,20 @@ def main():
         # This is an anti-copy guard, not a ranking target or a word quota.
         assert percent<50,(a,b,percent)
         result.append({'a':a,'b':b,'smaller_set_overlap_pct':round(percent,2),'jaccard_pct':round(100*len(sets[a]&sets[b])/len(sets[a]|sets[b]),2)})
-    for name in ['index.html','src/home.html','src/layout.html','style.css','nav.js','analytics-events.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
-        current=(ROOT/name).read_bytes()
-        if name in ('index.html', 'src/home.html'):
-            # A9 (18-11): de portretfoto is een <picture> met WebP-srcset; dezelfde PNG blijft de fallback.
-            current=re.sub(rb'        <picture>\r?\n          <source type="image/webp"[^>]*\r?\n            srcset="[^"]*">\r?\n          (<img src="/jeroen-720\.png"[^>]*>)\r?\n        </picture>\r?\n',rb'        \1\r\n' if b'\r\n' in current else rb'        \1\n',current)
-        before=subprocess.check_output(['git','show','7a04315:'+name],cwd=ROOT)
-        if name in ('index.html', 'src/layout.html'):
-            # Only the approved privacy footer and analytics removal may differ.
-            text=before.decode()
-            start=text.index('  <!-- Bestaande GA4-property.')
-            end=text.index('  <script src="/nav.js',start)
-            text=text[:start]+'  <!-- Optionele analytics uit: geen aantoonbare grond voor meten zonder toestemming. Bestaande property G-Y1JB4KX9HH behouden. -->\n'+text[end:]
-            text=re.sub(r'  <script src="/analytics-events\.js\?v=[^"\n]+" defer></script>\n','',text)
-            text=text.replace('Algemene voorwaarden (pdf)</a></p>','Algemene voorwaarden (pdf)</a> · <a href="/privacy">Privacyverklaring</a></p>')
-            before=text.encode()
-        assert current==before,('onbedoelde gedeelde wijziging',name)
-    print(json.dumps({'passed':True,'pairs':result,'homepage_and_shared_assets_unchanged':True},indent=2))
+    # The 1 December brief explicitly replaces the former homepage freeze and
+    # removes Voorschoten from the shared menu. Protect facts, assets and the
+    # existing detail-page bodies instead of freezing an obsolete release.
+    baseline='ad6ded26db361ec1465aca9f226281a6873bc2ef'
+    for name in ['src/pages.json','src/layout.html','nav.js','analytics-events.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
+        before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)
+        assert (ROOT/name).read_bytes()==before,('onbedoelde wijziging buiten homepage-opdracht',name)
+    for page in pages:
+        name=page['slug']+'.html'
+        before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT).decode()
+        def main(html):
+            match=re.search(r'<main\b[^>]*>(.*?)</main>',html,re.S)
+            assert match is not None, ('main ontbreekt',name)
+            return match.group(1)
+        assert main((ROOT/name).read_text())==main(before),('bestaande pagina-inhoud gewijzigd',name)
+    print(json.dumps({'passed':True,'pairs':result,'detail_content_and_shared_assets_unchanged':True},indent=2))
 if __name__=='__main__':main()

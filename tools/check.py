@@ -65,7 +65,7 @@ def main():
         check('Home' not in p.text,f.name+': English Home label')
         check(all(label!='Werkgebied' for _,label in p.nav),f.name+': Werkgebied must not be a separate nav item')
         check(any(t=='button' and a.get('class')=='nav-regio-toggle' and a.get('aria-expanded')=='false' and a.get('aria-controls')=='regio-menu' for t,a in p.nodes),f.name+': missing Regio toggle')
-        check(sum(1 for t,a in p.nodes if t=='div' and a.get('class')=='nav-regio-group')==3,f.name+': Regio menu needs three town groups')
+        check(sum(1 for t,a in p.nodes if t=='div' and a.get('class')=='nav-regio-group')==2,f.name+': Regio menu needs Leidschendam and Voorburg only')
         check((len(p.json)==0 if is_404 else len(p.json)==1),f.name+': unexpected JSON-LD count')
         if p.json:
             types=[x.get('@type') for x in p.json[0].get('@graph',[])]
@@ -164,6 +164,9 @@ def main():
             check('Deze pagina bestaat niet (meer)' in p.text,'404.html: missing not-found text')
         hrefs=[a.get('href','') for t,a in p.nodes if t=='a']
         for path in ('/printer-hulp-leidschendam','/computerhulp-aan-huis-voorschoten','/laptop-traag-voorschoten','/wifi-netwerk-hulp-voorschoten','/virus-verwijderen-voorburg'):
+            if f.name=='index.html' and 'voorschoten' in path:
+                check(path not in hrefs, 'Homepage must not link Voorschoten')
+                continue
             check(path in hrefs,f.name+': footer must link '+path)
         for tag,a in p.nodes:
             if tag in ('a','link'):
@@ -279,7 +282,15 @@ def main():
           'Regio menu must link the zakelijke IT-ondersteuning page')
     home=parses.get('/')
     if home:
-        check(len(home.h1)==1 and home.h1[0].startswith('Computerhulp aan huis'),'Homepage h1 must begin with Computerhulp aan huis')
+        check(home.h1==['De computer expert van Leidschendam: u belt, ik kom langs'],'Homepage H1 must match the approved 1 December brief')
+        homepage_html=(ROOT/'index.html').read_text()
+        check('voorschoten' not in homepage_html.lower(), 'Homepage must not mention or link Voorschoten, including schema')
+        business=next(x for x in home.json[0]['@graph'] if x.get('@type')=='LocalBusiness')
+        check(business['areaServed']==['Leidschendam','Voorburg'], 'Homepage areaServed')
+        check(business['telephone']=='+316'+'2438'+'2361', 'Homepage telephone')
+        check('address' not in business, 'Homepage must not expose an address')
+        phones=[a.get('href') for t,a in home.nodes if t=='a' and a.get('href','').startswith('tel:')]
+        check(len(phones)==3 and set(phones)=={'tel:+316'+'2438'+'2361'}, 'Hero, contact and sticky phone links must agree')
         check(all(urlsplit(x).scheme in ('tel','mailto') or x=='https://wa.me/31624382361' for x in home.main_links),'Homepage content must not send customers to another article')
         for bad in ('quick-help-card','regio-card','Kies wat','Ook Apple kan ik aan','Meer over zakelijke IT-ondersteuning'):
             check(bad not in (ROOT/'index.html').read_text(), 'Forbidden homepage pattern: '+bad)

@@ -506,3 +506,84 @@ body.homepage main {
     transform: none;
   }
 }
+
+/* December: one local expert, telephone first. Only the homepage is restyled. */
+.nav-regio-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.homepage main { max-width: 72rem; padding: 0 max(2rem, env(safe-area-inset-left)) 1rem; }
+.homepage .hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: 3rem; text-align: left; padding: 3.5rem 0 3rem; }
+.homepage .eyebrow { color: #2d5a3d; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .75rem; }
+.homepage .hero h1 { font-size: clamp(2rem, 3.3vw, 3rem); line-height: 1.13; letter-spacing: -.035em; font-weight: 700; margin: 0 0 1.1rem; max-width: 15ch; }
+.homepage .hero-invitation { font-size: 1.25rem; font-weight: 600; margin-bottom: .65rem; }
+.homepage .hero .tagline { max-width: 31rem; margin: 0 0 1.5rem; font-size: 1.0625rem; }
+.homepage .cta-phone { background: #2d5a3d; color: #fff; }
+.homepage .cta-phone:hover { background: #21452d; text-decoration: underline; }
+.homepage .hero-phone { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; padding: .8rem 1.6rem; width: auto; border-radius: 6px; }
+.homepage .hero-phone span { font-size: .875rem; font-weight: 500; }
+.homepage .hero-phone strong { font-size: clamp(1.7rem, 2.8vw, 2.3rem); line-height: 1.3; letter-spacing: .01em; }
+.homepage .hero-secondary { margin-top: .6rem; }
+.homepage .hero .cta-whatsapp, .homepage .contact-options .cta-whatsapp { background: transparent; color: #2d5a3d; box-shadow: none; font-size: .9375rem; font-weight: 600; padding: .4rem 0; min-height: 44px; text-decoration: underline; }
+.homepage .hero .cta-whatsapp:hover, .homepage .contact-options .cta-whatsapp:hover { background: transparent; color: #21452d; }
+.homepage .hero-note { font-size: .875rem; margin: .4rem 0 1rem; max-width: 29rem; }
+.homepage .review-summary { font-size: .9375rem; color: #566168; margin-bottom: 0; }
+.homepage .review-summary strong { color: #2d5a3d; }
+.homepage .hero-portrait { margin: 0; max-width: 360px; justify-self: end; scroll-margin-top: 2rem; }
+.homepage .about-img { float: none; display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 15 / 17; object-fit: contain; margin: 0; border-radius: 6px; }
+.homepage .hero-portrait figcaption { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; padding-top: 1rem; font-size: .875rem; color: #566168; }
+.homepage .hero-portrait figcaption strong { color: #2d3436; }
+.homepage .section-block { margin: 0; padding: 2.6rem 0; border-top: 1px solid #d6dcd7; }
+.homepage h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -.025em; line-height: 1.25; }
+.homepage .help-lines { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 2rem; margin: 1.5rem 0; padding: 0; }
+.homepage .help-lines li { position: relative; padding-left: 1.2rem; color: #566168; font-size: 1rem; }
+.homepage .help-lines li::before { content: ''; position: absolute; width: 5px; height: 5px; left: 0; top: .65rem; background: #2d5a3d; border-radius: 50%; }
+.homepage .help-lines strong { color: #2d3436; }
+.homepage .platform-note { font-size: .9375rem; margin: 0; }
+.homepage .audience-section { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; }
+.homepage .audience-section h3 { margin: 0 0 .65rem; }
+.homepage .audience-section p { color: #566168; font-size: 1rem; margin-bottom: 0; }
+.homepage .audience-section .eyebrow { color: #2d5a3d; font-size: .8125rem; margin-bottom: .75rem; }
+.homepage .tarief-grid { gap: 1.5rem; margin-top: 1.5rem; }
+.homepage .tarief-box { background: #f0f3ed; box-shadow: none; padding: 1.5rem; border: 0; border-radius: 6px; }
+.homepage .tarief-box h3 { color: #2d3436; }
+.homepage .tarief-box .price { font-size: 2rem; color: #2d5a3d; margin: .4rem 0 .5rem; }
+.homepage .price span { font-size: 1rem; font-weight: 400; display: inline-block; }
+.homepage .reviews-grid { gap: 1.5rem; margin-top: 1.5rem; }
+.homepage .review-card { display: flex; flex-direction: column; box-shadow: none; border: 0; border-left: 2px solid #aebfae; border-radius: 0; background: transparent; padding: 0 0 0 1.2rem; font-size: .9375rem; }
+.homepage .review-card p { margin: 0 0 .75rem; }
+.homepage .review-card footer { text-align: left; font-size: .875rem; }
+.homepage .contact-section { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; }
+.homepage .contact-section p { max-width: 32rem; }
+.homepage .contact-options { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin: 0; }
+.homepage .contact-options .cta-phone { font-size: 1.3rem; padding: .8rem 1.3rem; font-weight: 700; }
+.homepage .contact-email { margin: 0; font-size: .9375rem; }
+.homepage .contact-email a { color: #2d5a3d; }
+.homepage .footer-inner { max-width: 68rem; }
+.homepage .seo-footer-links { font-size: .9375rem; }
+.homepage .seo-footer-links a { display: inline-block; padding: .6rem 0; }
+.mobile-call { display: none; }
+.homepage .cta-button { max-width: 100%; }
+.homepage .hero-copy, .homepage .hero-portrait, .homepage .contact-options { min-width: 0; }
+.homepage .hero-phone strong { overflow-wrap: anywhere; }
+.homepage .contact-email a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 1100px) and (min-width: 761px) { .homepage .hero-portrait, .homepage .about-img { max-width: 300px; } }
+@media (max-width: 760px) {
+  .nav-regio-menu { grid-template-columns: 1fr; }
+  body.homepage main { padding: 0 max(1.25rem, env(safe-area-inset-left)) 0; }
+  .homepage .hero { grid-template-columns: minmax(0, 1fr); padding: 1.7rem 0 2rem; gap: 1.6rem; }
+  .homepage .hero h1 { font-size: 2rem; max-width: 20ch; line-height: 1.15; }
+  .homepage .hero .tagline { font-size: 1rem; margin-bottom: 1.1rem; }
+  .homepage .hero-invitation { font-size: 1.125rem; }
+  .homepage .hero-phone strong { font-size: 1.85rem; }
+  .homepage .hero-portrait { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); align-items: center; gap: 1rem; max-width: 100%; justify-self: stretch; }
+  .homepage .about-img { width: 100%; max-width: 210px; margin: 0; }
+  .homepage .hero-portrait figcaption { padding: 0; }
+  .homepage .section-block { padding: 2rem 0; }
+  .homepage .help-lines { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .homepage .audience-section, .homepage .contact-section { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+  .homepage .tarief-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .homepage .review-card { padding-left: 1rem; }
+  .homepage .site-footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .homepage .mobile-call { display: flex; position: fixed; z-index: 4; left: max(.75rem, env(safe-area-inset-left)); right: max(.75rem, env(safe-area-inset-right)); bottom: max(.75rem, env(safe-area-inset-bottom)); min-height: 52px; box-shadow: 0 2px 12px rgb(0 0 0 / 16%); font-size: 1.0625rem; }
+  .homepage a:focus-visible { scroll-margin-block: 6rem; }
+}
+@media (max-width: 400px) { .homepage .hero-portrait { grid-template-columns: minmax(0, 160px) minmax(0, 1fr); } }
+@media print { .homepage .mobile-call { display: none; } }
