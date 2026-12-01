@@ -284,7 +284,10 @@ def outputs():
                 '<a href="/computer-laptop-reparatie-leidschendam-voorburg">Computer- en laptopreparatie</a></p>\n'
             )
         if page.get('related'):
-            related = list(page['related'])
+            # Related links are rendered inside the shared site footer. Keep the
+            # existing town pages available, but remove their navigation links.
+            related = [(slug, label) for slug, label in page['related']
+                       if 'voorschoten' not in slug.lower()]
             already = {slug for slug, _label in related}
             if page['slug'] not in ('computer-laptop-reparatie-leidschendam-voorburg', 'contact') and 'computer-laptop-reparatie-leidschendam-voorburg' not in already:
                 related.append(('computer-laptop-reparatie-leidschendam-voorburg', 'Computer- en laptopreparatie'))

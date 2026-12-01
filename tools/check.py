@@ -150,6 +150,8 @@ def main():
                 check('Veelgestelde vragen' in p.text,f.name+': missing FAQ heading')
                 hrefs=[a.get('href') for t,a in p.nodes if t=='a']
                 for path in related_by_page[f.stem]:
+                    if 'voorschoten' in path:
+                        continue  # Explicitly retired from shared footer navigation.
                     check(path in hrefs,f.name+': missing related '+path)
             else:
                 check('FAQPage' not in types,f.name+': unexpected FAQPage')
@@ -163,11 +165,15 @@ def main():
             check(any(t=='meta' and a.get('name')=='robots' and a.get('content')=='noindex' for t,a in p.nodes),'404.html: noindex missing')
             check('Deze pagina bestaat niet (meer)' in p.text,'404.html: missing not-found text')
         hrefs=[a.get('href','') for t,a in p.nodes if t=='a']
-        for path in ('/printer-hulp-leidschendam','/computerhulp-aan-huis-voorschoten','/laptop-traag-voorschoten','/wifi-netwerk-hulp-voorschoten','/virus-verwijderen-voorburg'):
-            if f.name=='index.html' and 'voorschoten' in path:
-                check(path not in hrefs, 'Homepage must not link Voorschoten')
-                continue
+        for path in ('/printer-hulp-leidschendam','/virus-verwijderen-voorburg'):
             check(path in hrefs,f.name+': footer must link '+path)
+        header_html=text.split('<header class="site-header">',1)[1].split('</header>',1)[0]
+        footer_html=text.split('<footer class="site-footer"',1)[1]
+        check('voorschoten' not in (header_html+footer_html).lower(),f.name+': shared menu/footer must not mention or link Voorschoten')
+        if f.stem=='computer-laptop-reparatie-leidschendam-voorburg':
+            check('voorschoten' not in text.lower(),f.name+': repair page must only cover Leidschendam/Voorburg')
+            service=next(x for x in p.json[0]['@graph'] if x.get('@type')=='Service')
+            check(service.get('areaServed')==['Leidschendam','Voorburg'],f.name+': repair Service areaServed')
         for tag,a in p.nodes:
             if tag in ('a','link'):
                 path=urlsplit(a.get('href','')).path
@@ -276,7 +282,7 @@ def main():
             service=next((x for x in p.json[0].get('@graph',[]) if x.get('@type')=='Service'),None)
             check(service and service.get('areaServed')==['Leidschendam','Voorburg','Voorschoten'],f.name+': Service mist areaServed Leidschendam/Voorburg/Voorschoten')
         if f.stem=='computerhulp-aan-huis-leidschendam':
-            for path in ('/printer-hulp-leidschendam','/computerhulp-aan-huis-voorschoten','/laptop-traag-voorschoten','/wifi-netwerk-hulp-voorschoten'):
+            for path in ('/printer-hulp-leidschendam',):
                 check(path in hrefs,f.name+': missing related '+path)
     check(any(href=='/mkb-it-beheer-leidschendam-voorburg' for href,_label in regio_nav_links()),
           'Regio menu must link the zakelijke IT-ondersteuning page')
@@ -328,7 +334,9 @@ def main():
         x=queue.pop()
         if x in seen:continue
         seen.add(x);queue.extend(graph[x]-seen)
-    check(seen==set(parses)-{'/404'},'Orphan pages: '+str(set(parses)-seen-{'/404'}))
+    retained_town_pages={url for url in parses if 'voorschoten' in url}
+    check(len(retained_town_pages)==4, 'All four existing Voorschoten pages must remain')
+    check(not (set(parses)-seen-{'/404'}-retained_town_pages),'Unexpected orphan pages: '+str(set(parses)-seen-{'/404'}-retained_town_pages))
     root=ET.parse(ROOT/'sitemap.xml').getroot();urls=[e.text for e in root.findall('{*}url/{*}loc')]
     check(set(urls)=={BASE+p for p in parses if p != '/404'},'Sitemap and canonical pages differ')
     check(len(urls)==len(set(urls))==19,'Sitemap count/duplicates')
@@ -365,6 +373,6 @@ def main():
         check('overflow-x: hidden' not in (ROOT/filename).read_text(),'Do not mask overflow: '+filename)
     if failures:
         print('\n'.join('FAIL '+f for f in failures), file=sys.stderr);return 1
-    print(f'PASS: {len(parses)} HTML pages, {links} internal references, every page reachable, consistent navigation, metadata, JSON-LD and homepage invariants.')
+    print(f'PASS: {len(parses)} HTML pages, {links} internal references, active pages reachable; four retained Voorschoten pages in sitemap; no Voorschoten menu/footer links; metadata, JSON-LD and homepage invariants.')
     return 0
 if __name__=='__main__':raise SystemExit(main())
