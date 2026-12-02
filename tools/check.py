@@ -280,7 +280,7 @@ def main():
             check(title and len(title[0])<=60,f.name+': title longer than 60 characters')
             check(desc and 60<len(desc[0])<=155,f.name+': meta description must be 61–155 characters')
             service=next((x for x in p.json[0].get('@graph',[]) if x.get('@type')=='Service'),None)
-            check(service and service.get('areaServed')==['Leidschendam','Voorburg','Voorschoten'],f.name+': Service mist areaServed Leidschendam/Voorburg/Voorschoten')
+            check(service and service.get('areaServed')==['Leidschendam','Voorburg'],f.name+': Service areaServed moet Leidschendam/Voorburg zijn')
         if f.stem=='computerhulp-aan-huis-leidschendam':
             for path in ('/printer-hulp-leidschendam',):
                 check(path in hrefs,f.name+': missing related '+path)

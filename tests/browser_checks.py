@@ -73,6 +73,18 @@ def main():
                 page.set_viewport_size({'width':width,'height':900 if width>760 else 844})
                 response=load_page(page,slug)
                 if response:check(response.status==200,f'{slug} {width}: HTTP {response.status}')
+                if 'voorschoten' not in slug:
+                    call=page.locator('.mobile-call')
+                    check(call.count()==1,f'{slug}: exactly one mobile call action required')
+                    check(call.get_attribute('href')=='tel:+316'+'2438'+'2361',f'{slug}: mobile call phone differs')
+                    check(call.inner_text()=='Bel Jeroen · 06 24382361',f'{slug}: mobile call label differs')
+                    if width<=760:
+                        geometry=call.evaluate('''e=>{const r=e.getBoundingClientRect();return {position:getComputedStyle(e).position,bottom:innerHeight-r.bottom,w:r.width,h:r.height,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===e}}''')
+                        check(geometry['position']=='fixed' and abs(geometry['bottom']-12)<1 and geometry['hit'] and geometry['h']>=52,f'{slug} {width}: mobile call geometry {geometry}')
+                    else:
+                        check(not call.is_visible(),f'{slug}: mobile call visible on desktop')
+                else:
+                    check(page.locator('.mobile-call').count()==0,f'{slug}: retained Voorschoten page received call action')
                 data=page.evaluate('''() => {
                     const h=document.querySelector('h1');
                     return {width:document.documentElement.clientWidth, scroll:document.documentElement.scrollWidth,

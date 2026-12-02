@@ -587,3 +587,12 @@ body.homepage main { max-width: 72rem; padding: 0 max(2rem, env(safe-area-inset-
 }
 @media (max-width: 400px) { .homepage .hero-portrait { grid-template-columns: minmax(0, 160px) minmax(0, 1fr); } }
 @media print { .homepage .mobile-call { display: none; } }
+
+/* The existing mobile call action on other active pages; retained town pages are unaffected. */
+@media (max-width: 760px) {
+  body:has(.detail-call) .site-footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .detailpage .detail-call { display: flex; position: fixed; z-index: 4; left: max(.75rem, env(safe-area-inset-left)); right: max(.75rem, env(safe-area-inset-right)); bottom: max(.75rem, env(safe-area-inset-bottom)); min-height: 52px; max-width: none; margin: 0; background: #2d5a3d; color: #fff; box-shadow: 0 2px 12px rgb(0 0 0 / 16%); font-size: 1.0625rem; }
+  .detailpage .detail-call:hover { background: #21452d; }
+  body:has(.detail-call) a:focus-visible { scroll-margin-block: 6rem; }
+}
+@media print { .detailpage .detail-call { display: none; } }
