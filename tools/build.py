@@ -219,7 +219,15 @@ def render_body(page):
     if page.get('quotes'):
         parts.append(render_quotes(page))
     parts.append(CONTACT)
+    if page.get('city') != 'Voorschoten':
+        parts.append(render_mobile_call())
     return '\n\n'.join(parts)
+
+
+def render_mobile_call():
+    # Match the existing homepage call action; retained Voorschoten pages stay unchanged.
+    telephone = '+316' + '2438' + '2361'
+    return f'    <a class="mobile-call detail-call cta-button cta-phone" href="tel:{telephone}">Bel Jeroen · 06 24382361</a>'
 
 
 def render_404_body():
@@ -298,18 +306,18 @@ def outputs():
             canonical=BASE+('/' if home else '/'+page['slug']),
             canonical_tag=f'<link rel="canonical" href="{BASE+('/' if home else '/'+page['slug'])}">',
             og_url_tag=f'<meta property="og:url" content="{BASE+('/' if home else '/'+page['slug'])}">',
-            robots_tag='', version=VERSION, body_class='homepage' if home else 'detailpage',
+            robots_tag='', version=VERSION if home or page.get('city') == 'Voorschoten' else '20261202-belknop', body_class='homepage' if home else 'detailpage',
             structured_data=data_for(page), structured_data_script=f'<script type="application/ld+json">{data_for(page)}</script>', body=body, related=related, regio_nav=regio_nav)
         if home:
             # Keep existing town pages, but never link Voorschoten from the homepage.
             import re
             result[name] = re.sub(r'^.*<a href="/[^"\n]*voorschoten[^"\n]*">.*</a>\n', '', result[name], flags=re.M)
-    not_found_body = render_404_body()
+    not_found_body = render_404_body() + '\n' + render_mobile_call()
     result['404.html'] = template.substitute(
         title='Pagina niet gevonden | Nijssen Computers',
         description='Deze pagina bestaat niet (meer). Ga naar de homepage of neem contact op met Nijssen Computers.',
         canonical='', canonical_tag='', og_url_tag='', robots_tag='<meta name="robots" content="noindex">',
-        version=VERSION, body_class='detailpage', structured_data='', structured_data_script='', body=not_found_body,
+        version='20261202-belknop', body_class='detailpage', structured_data='', structured_data_script='', body=not_found_body,
         related='', regio_nav=regio_nav
     )
     urls = [public_url(p['slug']) for p in pages]
