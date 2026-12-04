@@ -55,6 +55,12 @@ De doelmap moet nog niet bestaan. Zij bevat alle 16 HTML-pagina's, CSS, scripts,
 
 Bronmappen, audits, tests en back-ups mogen niet naar de publieke webroot. De Apache-configuratie is bedoeld voor een website in de domeinroot. HTTPS, voorkeursdomein en Cloudflare-instellingen blijven onder de bestaande hostingconfiguratie; deze worden hier niet geraden of gewijzigd.
 
+## Google Search Console
+
+niet weghalen: Google Search Console-eigenaar
+
+`google22a1454cad6f674b.html` moet in de root van iedere publicatie blijven staan. Het bestand bevat uitsluitend de verificatieregel, met een regeleinde; zet er geen HTML of opmerkingen bij. Het is geen inhoudspagina en hoeft niet in de sitemap.
+
 ## Controle na publicatie
 
 Controleer op de live site de homepage, mobiele menu, telefoon/WhatsApp/e-mail, zakelijke pagina, foto, logo en voorwaarden. Controleer alle extensionless URL's, redirects en een echte 404. Test Safari op iPhone. Controleer daarna Search Console, eventuele firewallblokkades voor crawlers en GA4 DebugView. Druk voor tests geen echte klantaanvragen door.
