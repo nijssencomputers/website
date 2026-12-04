@@ -1,4 +1,14 @@
-# Bouwbewijs — 4 december 2026, 23:10–23:32 UTC
+# Bouwbewijs — aangevuld 4 december 2026, 23:52 UTC
+
+## Hercontrole en reviewaanpassing
+
+Het reviewbesluit op de werkkaart (23:44 UTC) vervangt de eerdere runtimegate: extra web-analytics-Function verwijderd uit herstelbare PR na backup; Cloudflare Web Analytics uitsluitend via Pages-schakelaar door Madelief. De oudere meetresultaten hieronder gelden voor de eerdere bouwstand, niet voor actieve analytics.
+
+Echte automatische PR-deployment db678a9e.website-7y1.pages.dev op commit 77ccd39 gecontroleerd: 40 desktop/mobielcases, 186 kliks, alle contactpogingen verstuurd, geen cookies/Referer-header, lege local/sessionStorage, echte afbeeldingen geladen. Teller stond bewust uit (POST 503), publieke GET 404; dit bewijst geen actieve teller. Googlebewijs byte-identiek. Zeven afwisselende runs per viewport: mobiel laden 103,5→122,2 ms, desktop 109,4→131,4 ms; CLS mobiel 0, desktop maximaal 0,00974349 zowel vóór als na. Geen claim dat dit voldoet aan snelheidseis; extra API-loader is daarom conform review uit de nieuwe code gehaald.
+
+Werkelijke lokale D1 opnieuw getest: 40 parallelle klikken, teller 46→86, 0 verloren. Alleen day/button/count; openbare GET 404. Eerst POST 503 door lokale database-ID mismatch, opgelost met expliciete ID in Wrangler-binding. Generator/check/privacy/printer en zes Node-tests opnieuw groen voor Pages-schakelaarversie. Test van actieve beacon, echte stagingbinding/logging en minimaal 20 desktopruns per variant blijft afhankelijk van hostinginrichting.
+
+## Eerdere bouwmeting (historisch)
 
 Dit is bewijs van PR-bouw, niet van geactiveerde productieanalytics. Geen livegang/merge uitgevoerd. Productieconfiguratie en activeringscontroles blijven reviewgates.
 

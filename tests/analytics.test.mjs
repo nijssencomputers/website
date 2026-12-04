@@ -11,9 +11,17 @@ async function load(path) {
  return import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 }
 const {onRequest:count}=await load('functions/api/contact-count.js');
-const {onRequest:beacon}=await load('functions/api/web-analytics.js');
+
 const client=await fs.readFile(new URL('analytics-events.js',root),'utf8');
 const origin='https://unit.invalid';
+test('only contact-counter route; Web Analytics is managed by Pages, no second loader',async()=>{
+ const routes=JSON.parse(await fs.readFile(new URL('_routes.json',root),'utf8'));
+ assert.deepEqual(routes.include,['/api/contact-count']);
+ const layout=await fs.readFile(new URL('src/layout.html',root),'utf8');
+ assert.equal(layout.includes('/api/web-analytics'),false);
+ assert.equal(client.includes('/api/web-analytics'),false);
+ assert.equal(client.includes('cloudflareinsights'),false);
+});
 function req(body=BUTTONS[0],headers={},method='POST',path='/api/contact-count') {
  return new Request(origin+path,{method,headers:{Origin:origin,'Content-Type':'text/plain','Sec-Fetch-Site':'same-origin',...headers},...(method==='POST'?{body}:{})});
 }
@@ -47,23 +55,11 @@ test('each generated button ID is valid',async()=>{
  const store=db();for(const id of BUTTONS)assert.equal((await count({request:req(id),env:{CONTACT_COUNTER_ENABLED:'true',CONTACT_COUNTS:store}})).status,204);
  assert.equal(store.calls.length,BUTTONS.length);
 });
-test('web analytics absent unless valid explicit runtime settings',async()=>{
- for(const env of [{},{WEB_ANALYTICS_ENABLED:'true'},{WEB_ANALYTICS_ENABLED:'true',CF_WEB_ANALYTICS_TOKEN:'invalid'}])assert.equal((await beacon({request:new Request(origin+'/api/web-analytics'),env})).status,204);
- // Deliberate local unit fixture, not an actual site token; no network request.
- const env={WEB_ANALYTICS_ENABLED:'true',CF_WEB_ANALYTICS_TOKEN:'0'.repeat(32)};
- const res=await beacon({request:new Request(origin+'/api/web-analytics'),env});assert.equal(res.status,200);
- const source=await res.text(),scripts=[];
- const document={querySelector(){return scripts.length>0},createElement(){return {setAttribute(k,v){this[k]=v}}},head:{appendChild(s){scripts.push(s)}}};
- vm.runInNewContext(source,{document});vm.runInNewContext(source,{document});
- assert.equal(scripts.length,1);assert.equal(scripts[0].src,'https://static.cloudflareinsights.com/beacon.min.js');
- assert.deepEqual(JSON.parse(scripts[0]['data-cf-beacon']),{token:'0'.repeat(32),spa:false});
- assert.equal(scripts[0].referrerPolicy,'no-referrer');
- assert.equal((await beacon({request:new Request(origin+'/api/web-analytics?x=bad'),env})).status,404);
-});
+
 test('client never blocks navigation, sends only fixed ID, omits cookies/referrer, ignores failures',async()=>{
  for(const fail of [false,true]){
   let listener;const calls=[];const document={addEventListener(_,fn){listener=fn}};
-  vm.runInNewContext(client,{document,fetch(...args){calls.push(args);if(fail)throw Error('offline');return Promise.reject(Error('offline'))}});
+  vm.runInNewContext(client,{document,window:{addEventListener(){}},fetch(...args){calls.push(args);if(fail)throw Error('offline');return Promise.reject(Error('offline'))}});
   let prevented=false;
   listener({target:{closest(){return {getAttribute(){return BUTTONS[0]}}}},preventDefault(){prevented=true}});
   await new Promise(resolve=>setImmediate(resolve));

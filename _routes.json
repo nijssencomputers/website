@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/contact-count", "/api/web-analytics"],
+  "include": ["/api/contact-count"],
   "exclude": []
 }

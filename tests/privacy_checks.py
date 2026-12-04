@@ -18,13 +18,14 @@ for p in pages:
     assert '<a href="/privacy">Privacyverklaring</a>' in s,p.name
     assert not re.search(r'<script[^>]+src=["\'][^"\']*(googletagmanager|google-analytics)',s),p.name
     assert "gtag('" not in s,p.name
-    assert s.count('src="/api/web-analytics"')==1,p.name
+    assert 'src="/api/web-analytics"' not in s,p.name
+    assert '/api/web-analytics' not in s,p.name
     assert s.count('src="/analytics-events.js?')==1,p.name
     parser=Links(); parser.feed(s); buttons+=parser.buttons
 assert len(buttons)==len(set(buttons)), 'button IDs must be unique'
 allowlist=(ROOT/'contact-buttons.js').read_text()
 assert all('"'+b+'"' in allowlist for b in buttons)
-for name in ['analytics-events.js','functions/api/contact-count.js','functions/api/web-analytics.js']:
+for name in ['analytics-events.js','functions/api/contact-count.js']:
     s=(ROOT/name).read_text()
     assert not re.search(r'localStorage|sessionStorage|document\.cookie|console\.|gtag\(',s),name
 client=(ROOT/'analytics-events.js').read_text()
