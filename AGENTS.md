@@ -23,7 +23,7 @@ Test relevante veranderingen met `tests/browser_checks.py`, inclusief 320–1440
 
 Verberg overflow niet. De titel past op 390 px bij normale tekstgrootte, maar mag bij vergroten doorlopen. De website en navigatie moeten zonder JavaScript bruikbaar blijven. Respecteer verminderde beweging en behoud veilige schermranden op iPhone.
 
-Meet een klik als `contact_click`, niet als een gegarandeerde aanvraag. De GA4-accountinstellingen, toestemming en privacy-informatie zijn aparte controles; deze code is geen verklaring van AVG-conformiteit.
+Meet een contactklik alleen als een anoniem aantal per dag per vaste knop, niet als een gegarandeerde aanvraag. Geen GA4, cookies, browseropslag of bezoekersidentiteit. Cloudflare-configuratie, logging, privé-export en browsercontrole zijn afzonderlijke reviewgates; zie `docs/cookieloos-meten.md`. Deze code is geen verklaring van AVG-conformiteit.
 
 ## Publicatie
 

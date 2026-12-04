@@ -1,20 +1,34 @@
 #!/usr/bin/env python3
-"""Privacyregels die altijd moeten blijven gelden; geen vergelijking met een oude release."""
+"""Privacycontract: alleen cookieloze statistieken, geen Google of browseropslag."""
 from pathlib import Path
 import re
-
+from html.parser import HTMLParser
 ROOT = Path(__file__).resolve().parents[1]
-
-pages = sorted(ROOT.glob('*.html'))
-assert pages, 'geen HTML-pagina\'s gevonden'
-
+class Links(HTMLParser):
+    def __init__(self): super().__init__(); self.buttons=[]
+    def handle_starttag(self, tag, attrs):
+        a=dict(attrs)
+        if tag=='a' and (a.get('href') or '').startswith(('tel:','https://wa.me/')):
+            assert a.get('data-contact-button'), a
+            self.buttons.append(a['data-contact-button'])
+pages = sorted(p for p in ROOT.glob('*.html') if not p.name.startswith('google'))
+buttons=[]
 for p in pages:
-    s = p.read_text()
-    assert '<a href="/privacy">Privacyverklaring</a>' in s, p.name
-    assert not re.search(r'<script[^>]+src=["\'][^"\']*(googletagmanager|google-analytics|analytics-events)', s), p.name
-    assert "gtag('" not in s, p.name
-
-print(
-    'PASS privacy: analytics uit op alle %d HTML-pagina\'s; footerlink aanwezig; '
-    'geen gtag-code geladen; bestaande contact_click-code behouden maar niet geladen.' % len(pages)
-)
+    s=p.read_text()
+    assert '<a href="/privacy">Privacyverklaring</a>' in s,p.name
+    assert not re.search(r'<script[^>]+src=["\'][^"\']*(googletagmanager|google-analytics)',s),p.name
+    assert "gtag('" not in s,p.name
+    assert s.count('src="/api/web-analytics"')==1,p.name
+    assert s.count('src="/analytics-events.js?')==1,p.name
+    parser=Links(); parser.feed(s); buttons+=parser.buttons
+assert len(buttons)==len(set(buttons)), 'button IDs must be unique'
+allowlist=(ROOT/'contact-buttons.js').read_text()
+assert all('"'+b+'"' in allowlist for b in buttons)
+for name in ['analytics-events.js','functions/api/contact-count.js','functions/api/web-analytics.js']:
+    s=(ROOT/name).read_text()
+    assert not re.search(r'localStorage|sessionStorage|document\.cookie|console\.|gtag\(',s),name
+client=(ROOT/'analytics-events.js').read_text()
+for term in ["credentials: 'omit'","referrerPolicy: 'no-referrer'","keepalive: true","redirect: 'error'"]:
+    assert term in client,term
+assert 'preventDefault(' not in client
+print(f'PASS privacy: {len(pages)} pagina’s, {len(buttons)} vaste knoppen, geen GA/cookies/browseropslag; Googlebewijs apart behouden.')

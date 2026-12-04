@@ -1,0 +1,53 @@
+# Bouwbewijs — 4 december 2026, 23:10–23:32 UTC
+
+Dit is bewijs van PR-bouw, niet van geactiveerde productieanalytics. Geen livegang/merge uitgevoerd. Productieconfiguratie en activeringscontroles blijven reviewgates.
+
+## Uitgevoerd
+
+- Generator --check groen; structurele check: 20 HTML-pagina’s, 844 interne verwijzingen, metadata/JSON-LD/invarianten groen.
+- Privacycontract: 20 pagina’s (inclusief 404), 93 vaste knoppen, geen GA/cookies/browseropslag in eigen meetcode.
+- Node: 6 tests, 6 geslaagd. Validatie same-origin/type/limiet/allowlist, alleen UTC dag+knop naar SQL, foutgedrag, beacon-runtimegate, geen geblokkeerde contactnavigatie.
+- Wrangler Functions build: `Compiled Worker successfully`.
+- Werkelijke lokale Pages Function en D1 (geen namaak-API): 40 parallelle klikken veranderden teller van 1 naar 41; nul verloren increments. SELECT levert uitsluitend day/button/count. GET-uitlezen publiek: 404.
+- Lokale schone Chromium-contexten, 20 pagina’s × desktop/mobiel = 40 cases: 186 knopklikken; payload alleen knopcode, geen Cookie/Referer-verzoekheader. Alle cases nul cookies en lege localStorage/sessionStorage, afbeeldingen geladen. Web Analytics-runtimegate uit, dus dit bewijst de externe beacon niet.
+- Bestaande browserregressie: 140 normale layoutcases, 60 tekstvergrotingscases, 20 pagina’s zonder JS; menu/Regio/toetsenbord/offline-teller/reduced motion geslaagd. Bestaande layouttest gebruikt gelabelde afbeeldingsfixtures, de aanvullende privacytest laadde echte assets.
+- CLS-regressie 10 cases: homepage en twee detailpagina’s op 412/1350 px, alle CLS 0; menu-downloadfout opgevangen.
+- Bestaand Googlebestand exact gelijk: SHA256 7749d45f949323b192ea025cfa5797a1139f90075e8dcbd87e6fa73aaf34e2a7 vóór en na.
+- Printer/inhoudregressie groen; meetattributen en scripts worden voor inhoudvergelijking apart genormaliseerd tegen productiecommit ab4096e. Geen gewijzigde zichtbare homepage-inhoud of stijlen.
+
+## Voor/na en links
+
+Privéproef, thuis/VPN: https://guusje.patatje.net/nijssen-computers-cookieloos-na-34055/
+
+Vorige versie: https://guusje.patatje.net/nijssen-computers-cookieloos-voor-34055/
+
+Beide HTTP 200; klantbinding gecontroleerd. De statische privéproef voert geen Pages Functions uit; alleen lokale Wrangler/D1-test doet dat. De proefkopie heeft mapprefixen voor rootrelatieve assets; bron/produktie-export behoudt rootpaden. Desktop/mobiel vóór-na gecontroleerd: styling, foto en logo zichtbaar, uiterlijk gelijk.
+
+Vijf schone browserruns per variant op privéproef:
+
+| Viewport | Voor mediaan laden | Na mediaan laden | CLS vóór/na |
+| --- | --- | --- | --- |
+| 390 | 60,7 ms | 47,6 ms | 0 / 0 |
+| 1350 | 40,3 ms | 55,2 ms | 0 / 0 |
+
+Desktop is in deze kleine steekproef 14,9 ms trager; geen claim dat snelheid niet slechter is. De actieve externe beacon is niet meegenomen. Herhaal vergelijkbare meting met echte stagingconfiguratie vóór live.
+
+## Werkelijke huidige livecontrole
+
+Via geautoriseerde klantkamer `nijssen-computers`, nieuwe geïsoleerde context: homepage cookieCount 0, localStorage 0, sessionStorage 0. Netwerk: nav.js, style.css, eigen foto, bestaand Wix-logo en Cloudflare email-decode; géén analytics. Eenmalige loadEventEnd 235 ms. Bestaande favicon 404. Dit is de oude productiestand, niet het resultaat van deze PR.
+
+Onafhankelijke HEAD-probe via urllib naar livepagina’s: `HTTP Error 403: Forbidden`. Niet omzeild of herhaald. Volledige onafhankelijke liveheadercontrole dus niet bewezen. Productie-Cloudflare-dashboard toont `Sign in to Cloudflare`; geen wijzigingen gedaan. Hostingreviewer moet actieve beacon, D1-binding, nul cookies inclusief provider, geen identificerende providerlogs en privé-export nog verifiëren. Zie beheerinstructie.
+
+## Herstelde test-/toegangsproblemen
+
+- Eigen browser: `KLANTSLOT: nijssencomputers.nl hoort bij klant Nijssen Computers (nijssen-computers).` Opgelost via de door beheer bevestigde klantkamerroute, niet omzeild.
+- Wrangler lokale compatdatum: `This Worker requires compatibility date "2026-12-04", but the newest date supported by this server binary is "2026-10-02".` Testserver draait met ondersteunde datum 2026-10-02.
+- Oude testbrowser niet aanwezig: `BrowserType.launch: Executable doesn't exist ...`; bestaande Chromium expliciet opgegeven, tests daarna groen.
+- Poort 8793 behoorde aan stemservice: `401 Unauthorized`, `{"fout": "niet gekoppeld"}`. Eigen server op vrije poort 18793, daarna 200/204.
+- Teststub retourneerde onbedoeld een functie: `Page.evaluate: Error: offline test`; testinjectie met void-return hersteld.
+- Oudere printerbaseline veroorzaakte `AssertionError: Only the five assigned pages may change content`; aangepast naar huidige productie-ab4096e met expliciete meetnormalisatie, inhoudasserties blijven actief.
+- Eerste testaanroep vóór schrijven tests: `Could not find 'tests/analytics.test.mjs'`; bestand daarna geschreven en 6 tests groen.
+- Extra privacyscript: `AttributeError: 'Page' object has no attribute 'remove_all_listeners'. Did you mean: 'remove_listener'?`; hersteld, 40 cases groen.
+- Eerste privébeelden hadden ongeformatteerde HTML en gebroken portret door rootrelatieve previewpaden. Alleen proefkopie gecorrigeerd en beelden opnieuw gemaakt/visueel gecontroleerd.
+
+Ruwe JSON-metingen en desktop/mobielbeelden hangen bij de werkkaart; geen geheimen in bewijs. Terugzetten: vorige deployment/ab4096e; runtimevlaggen uit. Geen data definitief verwijderen.
