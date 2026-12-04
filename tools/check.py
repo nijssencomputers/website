@@ -49,7 +49,13 @@ def main():
     def check(ok,msg):
         if not ok:failures.append(msg)
     expected = outputs()
-    htmlfiles=sorted(ROOT.glob('*.html'))
+    verification_name = 'google22a1454cad6f674b.html'
+    verification = ROOT / verification_name
+    check(verification.is_file() and verification.read_bytes() ==
+          b'google-site-verification: google22a1454cad6f674b.html\n',
+          'Google Search Console verification must remain exact, including final newline')
+    check(verification_name not in expected['sitemap.xml'], 'Verification file must not be in sitemap')
+    htmlfiles=sorted(f for f in ROOT.glob('*.html') if f.name != verification_name)
     check(len(htmlfiles)==20, 'Exactly 19 public HTML pages plus 404 expected')
     for f in htmlfiles:
         is_404 = f.name == '404.html'
