@@ -41,7 +41,7 @@ def main():
     assert [p for p in pages if p['slug'] not in assigned]==[p for p in old_pages if p['slug'] not in assigned], 'Only privacy copy may change for measurement'
     def without_measurement(html):
         html=re.sub(r' data-contact-button="[^"]+"','',html)
-        html=re.sub(r'^  <script src="/(?:api/web-analytics|analytics-events.js)[^\n]*\n','',html,flags=re.M)
+        html=re.sub(r'^  <script src="/analytics-events.js[^\n]*\n','',html,flags=re.M)
         return re.sub(r'^  <!-- Optionele analytics uit:[^\n]*\n','',html,flags=re.M)
     for name in ['src/home.html','index.html','nav.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
         before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)

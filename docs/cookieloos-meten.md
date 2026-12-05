@@ -5,10 +5,20 @@ Aanname: PR-bouw is toegestaan; hostingconfiguratie/activering en productieplaat
 ## Werking
 
 - Alle 20 inhoudspagina’s inclusief 404 laden de eigen uitgestelde klikteller; het losse Googleverificatiebestand blijft exact gelijk.
-- Reviewbesluit op werkkaart 4 december 23:44 UTC: Cloudflare Web Analytics uitsluitend via de bestaande Pages-schakelaar. De extra `/api/web-analytics`-Function en het verzoek ernaartoe zijn verwijderd uit deze herstelbare PR. Geen dubbele beaconloader, geen beacon-ID in de repository. Madelief beheert de hostinginstellingen; geen GA4.
+- Reviewbesluit: Cloudflare Web Analytics uitsluitend via de bestaande Pages-schakelaar. Cloudflare injecteert de beacon zelf. Geen eigen analytics-endpoint, dubbele beaconloader of beacon-ID in de repository. Alleen de anonieme klikteller gebruikt een eigen endpoint. Madelief beheert de hostinginstellingen; geen GA4.
 - `analytics-events.js` verstuurt een vaste gegenereerde knopcode naar `/api/contact-count`. Geen URL, browser-ID, naam, referrer of timestamp in het verzoek. De browser verstuurt technisch nog IP/UA voor transport; onze code leest/bewaart/logt die niet. Cookies worden door `credentials: omit` niet meegestuurd. De contactlink wordt nooit tegengehouden, ook niet bij fouten.
 - Backend accepteert uitsluitend same-origin POST, text/plain, maximaal 128 bytes en een code uit `contact-buttons.js`. Geen uitleesroute of CORS. Queryparameters worden geweigerd. D1 schrijft atomair alleen `(day, button, count)`, dag in UTC. Geen losse eventregels. Totalen zijn klikpogingen, geen unieke bezoekers/gesprekken/aanvragen. Robots/herhaalde kliks kunnen meetellen; geen persoonsgebonden deduplicatie.
 - `CONTACT_COUNTER_ENABLED=true` én binding `CONTACT_COUNTS` zijn verplicht. Standaard stopt de teller zonder opslag. Geen console-/requestlogging in code. Providerlogs moeten apart uit: een codecheck bewijst dat niet.
+
+## Privacytekst (gelijk aan de website)
+
+Wij gebruiken Cloudflare Web Analytics om bezoek en de snelheid van deze website te meten. Deze dienst gebruikt geen cookies of opslag in uw browser en maakt geen bezoekersprofielen. Google Analytics en advertentietracking worden niet geladen.
+
+Onze eigen anonieme klikteller telt uitsluitend hoe vaak een belknop of WhatsApp-link wordt aangeklikt, per knop en per dag. De dag loopt van 00.00 tot 24.00 uur in UTC. De teller bewaart geen IP-adres, browsergegevens, bezoeker-ID, verwijzende pagina of nauwkeuriger tijdstip. Hij slaat niets op uw toestel op. De dagtotalen zijn alleen voor Nijssen Computers beschikbaar. Een klik is geen bewijs van een ontvangen aanvraag of een telefoongesprek.
+
+Het doel is inzicht krijgen in het gebruik en de werking van de website, zonder bezoekers te volgen. Deze beperkte statistieken gebruiken wij voor ons belang om onze website te verbeteren. Voor deze metingen worden geen cookies geplaatst; daarom verschijnt er geen cookiemelding.
+
+De website wordt geleverd via Cloudflare Pages. Het bestaande logo wordt geladen vanaf Wix. Bij het opvragen van een webpagina of afbeelding ontvangen deze aanbieders technisch noodzakelijke verbindingsgegevens, zoals uw IP-adres. Dit staat los van de eigen klikteller; de teller slaat deze gegevens niet op. Bekijk voor de verwerking door deze aanbieders ook hun privacyvoorwaarden.
 
 ## Installatie door hostingbeheerder na review
 

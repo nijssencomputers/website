@@ -2,10 +2,12 @@
 (function () {
   'use strict';
   document.addEventListener('click', function (event) {
-    const link = event.target.closest && event.target.closest('a[data-contact-button]');
-    if (!link) return;
     // Never preventDefault, await or replace the contact destination.
     try {
+      // A click can originate from a non-Element target (for example document).
+      if (!event.target || typeof event.target.closest !== 'function') return;
+      const link = event.target.closest('a[data-contact-button]');
+      if (!link) return;
       const attempt = fetch('/api/contact-count', {
         method: 'POST',
         body: link.getAttribute('data-contact-button'),

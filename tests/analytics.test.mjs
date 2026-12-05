@@ -18,8 +18,9 @@ test('only contact-counter route; Web Analytics is managed by Pages, no second l
  const routes=JSON.parse(await fs.readFile(new URL('_routes.json',root),'utf8'));
  assert.deepEqual(routes.include,['/api/contact-count']);
  const layout=await fs.readFile(new URL('src/layout.html',root),'utf8');
- assert.equal(layout.includes('/api/web-analytics'),false);
- assert.equal(client.includes('/api/web-analytics'),false);
+ const functions=await fs.readdir(new URL('functions/api/',root));
+ assert.deepEqual(functions,['contact-count.js']);
+ assert.equal(layout.match(/<script[^>]+src="\/api\//g),null);
  assert.equal(client.includes('cloudflareinsights'),false);
 });
 function req(body=BUTTONS[0],headers={},method='POST',path='/api/contact-count') {
@@ -67,4 +68,32 @@ test('client never blocks navigation, sends only fixed ID, omits cookies/referre
   assert.equal(calls[0][1].credentials,'omit');assert.equal(calls[0][1].referrerPolicy,'no-referrer');assert.equal(calls[0][1].keepalive,true);
   listener({target:{closest(){return null}}});assert.equal(calls.length,1);
  }
+});
+
+test('all counter failure modes are silent; no default prevention or unhandled rejection',async()=>{
+ const modes={
+  offline:()=>Promise.reject(new TypeError('Failed to fetch')),
+  shutdown:()=>Promise.reject(new Error('Network connection lost.')),
+  timeout:()=>Promise.reject(new DOMException('The operation was aborted.','AbortError')),
+  unavailable:()=>Promise.resolve(new Response(null,{status:503})),
+  rateLimited:()=>Promise.resolve(new Response(null,{status:429})),
+  pending:()=>new Promise(()=>{}),
+  syncThrow:()=>{throw new Error('fetch unavailable')},
+ };
+ for(const [name,fetch] of Object.entries(modes)){
+  let listener,prevented=false;
+  vm.runInNewContext(client,{document:{addEventListener(_,fn){listener=fn}},fetch});
+  assert.doesNotThrow(()=>listener({target:{closest(){return {getAttribute(){return BUTTONS[0]}}}},preventDefault(){prevented=true}}),name);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(prevented,false,name);
+ }
+});
+
+test('non-Element click targets and missing fetch never break the page',()=>{
+ let listener,calls=0;
+ vm.runInNewContext(client,{document:{addEventListener(_,fn){listener=fn}},fetch(){calls++}});
+ for(const target of [null,undefined,{}, {closest:1}])assert.doesNotThrow(()=>listener({target}));
+ assert.equal(calls,0);
+ vm.runInNewContext(client,{document:{addEventListener(_,fn){listener=fn}}});
+ assert.doesNotThrow(()=>listener({target:{closest(){return {getAttribute(){return BUTTONS[0]}}}}}));
 });

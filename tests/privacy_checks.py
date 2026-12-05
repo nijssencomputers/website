@@ -18,8 +18,7 @@ for p in pages:
     assert '<a href="/privacy">Privacyverklaring</a>' in s,p.name
     assert not re.search(r'<script[^>]+src=["\'][^"\']*(googletagmanager|google-analytics)',s),p.name
     assert "gtag('" not in s,p.name
-    assert 'src="/api/web-analytics"' not in s,p.name
-    assert '/api/web-analytics' not in s,p.name
+    assert not re.search(r'<script[^>]+src=["\']/api/',s),p.name
     assert s.count('src="/analytics-events.js?')==1,p.name
     parser=Links(); parser.feed(s); buttons+=parser.buttons
 assert len(buttons)==len(set(buttons)), 'button IDs must be unique'
@@ -32,4 +31,12 @@ client=(ROOT/'analytics-events.js').read_text()
 for term in ["credentials: 'omit'","referrerPolicy: 'no-referrer'","keepalive: true","redirect: 'error'"]:
     assert term in client,term
 assert 'preventDefault(' not in client
+# Keep the public explanation and hosting handover literally aligned.
+import json
+from html import unescape
+privacy=next(p for p in json.loads((ROOT/'src/pages.json').read_text()) if p['slug']=='privacy')
+copy=next(body for title,body in privacy['sections'] if title=='Website, cookies en statistieken')
+doc=(ROOT/'docs/cookieloos-meten.md').read_text()
+for paragraph in re.findall(r'<p>(.*?)</p>',copy):
+    assert unescape(re.sub(r'<[^>]+>','',paragraph)) in doc, 'Privacytekst ontbreekt of wijkt af in beheeruitleg'
 print(f'PASS privacy: {len(pages)} pagina’s, {len(buttons)} vaste knoppen, geen GA/cookies/browseropslag; Googlebewijs apart behouden.')

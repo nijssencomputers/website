@@ -1,4 +1,14 @@
-# Bouwbewijs — aangevuld 4 december 2026, 23:52 UTC
+# Bouwbewijs — aangevuld 5 december 2026, 00:15 UTC
+
+## Vervolgcontrole opdracht 34067
+
+- Bestaande PR aangevuld; alleen de contactteller heeft nog een Function/route. Web Analytics laat de Pages-schakelaar de beacon injecteren. Hosting, stagingbinding en providerlogging blijven bij Madelief; PR blijft draft tot het bericht ‘staging klaar’.
+- Build/check/privacy/printer groen, 8/8 Node-tests en Functions-compile groen. De vier alinea’s over website/cookies/statistieken zijn letterlijk gelijk in beheeruitleg en privacybron; een test bewaakt dit.
+- Echte lokale D1: 40 parallelle klikken, totaal 86→126, nul verloren. Browser op echte lokale Pages/D1: 40 desktop/mobielpagina-cases, 186 geldige POSTs met 204, nul cookies/browseropslag/JavaScript-fouten. Dit bewijst lokale werking, niet actieve staging.
+- Twaalf browserfoutcases: offline, verbroken verbinding, 503, 429, synchroon geworpen fout en een openblijvend verzoek, elk desktop en mobiel. De navigatie loopt door, geen preventDefault vanuit de teller, nul ongehanteerde promises/paginafouten. Test vervangt de contactbestemming tijdelijk door een hash om echte standaardnavigatie te bewijzen zonder telefoon/WhatsApp te openen.
+- Bestaande regressie: 140 normale, 60 tekstvergrotingscases en 20 pagina’s zonder JavaScript geslaagd. Deze layouttest gebruikt benoemde afbeeldingsfixtures; de aanvullende 40 privacycases laden echte afbeeldingen.
+- Onderzoek oorspronkelijke `Network connection lost.`: eerdere werknotitie plaatst twee ProxyWorker-meldingen in de uitvoer bij het stoppen van de lokale server op poort 18793, na een geslaagde paralleltest. Er is geen tijdstempel van de fout zelf en geen sluitend causaal bewijs. Drie gecontroleerde stopvarianten op aparte lokale testserver (SIGINT met onvolledige POST, workerstop, workerstop tijdens 80 POSTs) reproduceren de exacte melding niet. Lokale teardown is daarom een aannemelijke verklaring, geen bewezen oorzaak of bewijs van een productiestoring. Code vangt zowel afgewezen als synchroon mislukte tellingen af; ontbrekende/niet-Element klikdoelen zijn eveneens veilig.
+- Ruwe bewijsbestanden bij de kaart: nijssen-counter-integration-34055.json (nieuwste lokale herhaling), nijssen-failure-browser-34067.json, nijssen-shutdown-34067.json en regressieresultaat. Geen hostinginstellingen veranderd.
 
 ## Hercontrole en reviewaanpassing
 
