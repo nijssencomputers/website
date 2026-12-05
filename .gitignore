@@ -3,3 +3,7 @@
 node_modules
 .vscode
 .idea
+.wrangler/
+.dev.vars
+.env
+.env.*

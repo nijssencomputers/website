@@ -11,7 +11,7 @@ Bronbestanden:
 - `src/layout.html`: gedeelde kop, menu, metadata en voettekst.
 - `style.css`: vormgeving.
 - `nav.js`: alleen het mobiele menu.
-- `analytics-events.js`: één `contact_click` per contactactie; een klik is geen bevestigde aanvraag.
+- `analytics-events.js`: uitsluitend anonieme dag/knop-telling voor bellen en WhatsApp; een klik is geen bevestigde aanvraag. Zie `docs/cookieloos-meten.md` voor beheer, privé-export en de verplichte controles vóór live.
 
 Na een wijziging, vanuit de repository:
 
@@ -63,8 +63,8 @@ niet weghalen: Google Search Console-eigenaar
 
 ## Controle na publicatie
 
-Controleer op de live site de homepage, mobiele menu, telefoon/WhatsApp/e-mail, zakelijke pagina, foto, logo en voorwaarden. Controleer alle extensionless URL's, redirects en een echte 404. Test Safari op iPhone. Controleer daarna Search Console, eventuele firewallblokkades voor crawlers en GA4 DebugView. Druk voor tests geen echte klantaanvragen door.
+Controleer op de live site de homepage, mobiele menu, telefoon/WhatsApp/e-mail, zakelijke pagina, foto, logo en voorwaarden. Controleer alle extensionless URL's, redirects en een echte 404. Test Safari op iPhone. Controleer daarna Search Console en eventuele firewallblokkades voor crawlers. Druk voor tests geen echte klantaanvragen door.
 
-De site behoudt het bestaande GA4-meet-ID. Advertentiepersonalisatie en Google signals zijn in de paginacode uitgeschakeld. Toestemming, accountinstellingen en privacy-informatie moeten afzonderlijk worden beoordeeld; dit is geen volledige privacy-audit.
+Google Analytics wordt niet geladen. Cookieloze Cloudflare Web Analytics en de eigen anonieme dag/knopteller vereisen runtime-instellingen en hostingcontrole vóór activering. Zie `docs/cookieloos-meten.md`. Lokale code/tests bewijzen geen productie-instellingen of AVG-conformiteit.
 
 Lees ook `AGENTS.md` voordat een volgende agent wijzigingen maakt.

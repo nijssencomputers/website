@@ -1,20 +1,26 @@
-/* A contact click is an intention, not evidence of a received enquiry or a sale. */
+/* Aggregate button counts only. A click is not a received enquiry or sale. */
 (function () {
   'use strict';
   document.addEventListener('click', function (event) {
-    const link = event.target.closest && event.target.closest('a[href]');
-    if (!link || typeof window.gtag !== 'function') return;
-    const href = link.getAttribute('href') || '';
-    let method;
-    if (href.startsWith('tel:')) method = 'phone';
-    else if (href.startsWith('mailto:')) method = 'email';
-    else if (href.startsWith('https://wa.me/')) method = 'whatsapp';
-    else return;
-    window.gtag('event', 'contact_click', {
-      event_category: 'contact',
-      method: method,
-      page_path: window.location.pathname,
-      transport_type: 'beacon'
-    });
+    // Never preventDefault, await or replace the contact destination.
+    try {
+      // A click can originate from a non-Element target (for example document).
+      if (!event.target || typeof event.target.closest !== 'function') return;
+      const link = event.target.closest('a[data-contact-button]');
+      if (!link) return;
+      const attempt = fetch('/api/contact-count', {
+        method: 'POST',
+        body: link.getAttribute('data-contact-button'),
+        headers: { 'Content-Type': 'text/plain' },
+        keepalive: true,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        cache: 'no-store',
+        redirect: 'error'
+      });
+      attempt.catch(function () {});
+    } catch (_) {
+      // Contact links keep working when scripts, network or counting fail.
+    }
   });
 })();

@@ -21,7 +21,7 @@ def main():
     if urlsplit(args.base).hostname not in ('localhost','127.0.0.1'):
         ap.error('Only local test servers are supported; this suite must not send analytics to production.')
     args.output.mkdir(parents=True,exist_ok=True)
-    slugs=['/' if p.name=='index.html' else '/'+p.stem for p in sorted(ROOT.glob('*.html'))]
+    slugs=['/' if p.name=='index.html' else '/'+p.stem for p in sorted(ROOT.glob('*.html')) if not p.name.startswith('google')]
     result={'engine':'Chromium','widths':WIDTHS,'normal_layout_cases':0,'enlarged_text_cases':0,'failures':[],
         'asset_note':'External requests are stubbed. Existing logo and portrait are replaced by clearly labelled layout fixtures. Actual asset appearance and live network loading are not verified.',
         'checks':[], 'render_mode':'in-memory HTML; HTTP tested separately' if args.in_memory else 'local HTTP'}
@@ -176,14 +176,18 @@ def main():
         load_page(page,'/')
         check(page.locator('#direct-hulp a, #direct-hulp button, #direct-hulp [tabindex], #werkgebied a, #voor-wie a').count()==0,'Homepage choices are still interactive')
         result['checks'].append('No interactive help choices, city tiles, or business detour in homepage content')
-        # Click exactly once; prevent navigation and inspect dataLayer without external GA.
-        page.evaluate("document.addEventListener('click', e=>e.preventDefault());window.dataLayer=[]")
+        # No Google events. Count only telephone/WhatsApp with anonymous IDs.
+        page.evaluate("document.addEventListener('click', e=>e.preventDefault());window.dataLayer=[];window.countCalls=[];window.fetch=(url,options)=>{window.countCalls.push({url,options});return Promise.reject(new Error('offline test'))};void 0")
         for selector,method in [('.hero .cta-whatsapp','whatsapp'),('.contact-options .cta-phone','phone'),('.contact-email a','email')]:
             page.locator(selector).click()
-            events=page.evaluate("Array.from(window.dataLayer).filter(x=>x[0]==='event').map(x=>({name:x[1],method:x[2].method}))")
-            check(events==[],f'Optional contact analytics must remain disabled: {method} {events}')
-            page.evaluate('window.dataLayer=[]')
-        result['checks'].append('No optional contact tracking on WhatsApp, telephone and email clicks; no automatic generate_lead')
+            calls=page.evaluate('window.countCalls')
+            check(len(calls)==(0 if method=='email' else 1),f'Anonymous contact count mismatch: {method} {calls}')
+            if calls:
+                c=calls[0]
+                check(c['url']=='/api/contact-count' and c['options']['credentials']=='omit' and c['options']['referrerPolicy']=='no-referrer',f'Unsafe counter request: {calls}')
+            check(page.evaluate('window.dataLayer.length')==0,'Google event emitted')
+            page.evaluate('window.countCalls=[]')
+        result['checks'].append('Anonymous telephone/WhatsApp count; no email or Google tracking; offline failures ignored')
         # Reduced motion removes smooth scrolling.
         page.emulate_media(reduced_motion='reduce')
         check(page.evaluate("getComputedStyle(document.documentElement).scrollBehavior")=='auto','Reduced motion ignored')
