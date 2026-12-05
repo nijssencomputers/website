@@ -334,7 +334,9 @@ def main():
             if target in parses:
                 graph[url].add(target)
                 check(not split.fragment or unquote(split.fragment) in parses[target].ids,url+': missing anchor '+href)
-            else:check(target in known_assets or (ROOT/target.lstrip('/')).is_file(),url+': missing asset/page '+href)
+            else:
+                function = ROOT / ('functions' + target + '.js')
+                check(target in known_assets or (ROOT/target.lstrip('/')).is_file() or function.is_file(),url+': missing asset/page '+href)
     seen=set(); queue=['/']
     while queue:
         x=queue.pop()

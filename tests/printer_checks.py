@@ -34,30 +34,35 @@ def main():
         # This is an anti-copy guard, not a ranking target or a word quota.
         assert percent<50,(a,b,percent)
         result.append({'a':a,'b':b,'smaller_set_overlap_pct':round(percent,2),'jaccard_pct':round(100*len(sets[a]&sets[b])/len(sets[a]|sets[b]),2)})
-    # The 2 December brief allows five copy corrections and call actions on
-    # other active pages. Retained Voorschoten pages remain byte-identical.
-    baseline='b550237527f4f55a17f77889b05a950d7dac05ea'
-    assigned={'contact','mkb-it-beheer-leidschendam-voorburg','wifi-netwerk-hulp-voorburg','printer-hulp-leidschendam','virus-verwijderen-voorburg'}
+    # This measurement brief permits only privacy-copy changes.
+    baseline='ab4096ea74b719cf39aa9bd9689358f1d0b1f6bd'
+    assigned={'privacy'}
     old_pages=json.loads(subprocess.check_output(['git','show',baseline+':src/pages.json'],cwd=ROOT))
-    assert [p for p in pages if p['slug'] not in assigned]==[p for p in old_pages if p['slug'] not in assigned], 'Only the five assigned pages may change content'
-    for page in pages:
-        if page['slug'] in assigned:
-            assert 'voorschoten' not in json.dumps(page,ensure_ascii=False).lower(),page['slug']
-    for name in ['src/home.html','index.html','nav.js','analytics-events.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
+    assert [p for p in pages if p['slug'] not in assigned]==[p for p in old_pages if p['slug'] not in assigned], 'Only privacy copy may change for measurement'
+    def without_measurement(html):
+        html=re.sub(r' data-contact-button="[^"]+"','',html)
+        html=re.sub(r'^  <script src="/analytics-events.js[^\n]*\n','',html,flags=re.M)
+        return re.sub(r'^  <!-- Optionele analytics uit:[^\n]*\n','',html,flags=re.M)
+    for name in ['src/home.html','index.html','nav.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
         before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)
-        assert (ROOT/name).read_bytes()==before,('onbedoelde wijziging buiten homepage-opdracht',name)
+        actual=(ROOT/name).read_bytes()
+        if name.endswith('.html'):
+            assert without_measurement(actual.decode())==without_measurement(before.decode()),('inhoud gewijzigd',name)
+        else:
+            assert actual==before,('onbedoelde wijziging buiten meetopdracht',name)
     for page in pages:
         if page['slug'] in assigned:
-            continue  # Explicit 2 December follow-up: these five pages may change.
+            continue  # Privacy copy is explicitly updated by this brief.
         name=page['slug']+'.html'
-        before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT).decode()
+        before=without_measurement(subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT).decode())
+        current=without_measurement((ROOT/name).read_text())
         if page.get('city')=='Voorschoten':
-            assert (ROOT/name).read_text()==before,('behouden Voorschoten-pagina gewijzigd',name)
+            assert current==before,('behouden Voorschoten-inhoud gewijzigd',name)
         def main(html):
             html=re.sub(r'\n\n    <a class="mobile-call detail-call[^\n]+</a>', '', html)
             match=re.search(r'<main\b[^>]*>(.*?)</main>',html,re.S)
             assert match is not None, ('main ontbreekt',name)
             return match.group(1)
-        assert main((ROOT/name).read_text())==main(before),('bestaande pagina-inhoud gewijzigd',name)
+        assert main(current)==main(before),('bestaande pagina-inhoud gewijzigd',name)
     print(json.dumps({'passed':True,'pairs':result,'detail_content_and_shared_assets_unchanged':True},indent=2))
 if __name__=='__main__':main()

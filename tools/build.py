@@ -269,6 +269,29 @@ def generated_lastmod(filename, generated_text=None):
     return result.stdout.strip() or None
 
 
+def annotate_contact_buttons(html, slug):
+    """Use a finite generated allowlist, not client-controlled paths or URLs."""
+    import re
+    counts = {}
+    buttons = []
+
+    def annotate(match):
+        tag = match.group(0)
+        href = re.search(r'\bhref="([^"]+)"', tag)
+        if not href:
+            return tag
+        value = href.group(1)
+        method = 'bel' if value.startswith('tel:') else 'whatsapp' if value.startswith('https://wa.me/') else None
+        if not method:
+            return tag
+        counts[method] = counts.get(method, 0) + 1
+        button = f'{method}-{slug or "homepage"}-{counts[method]}'
+        buttons.append(button)
+        return tag[:-1] + f' data-contact-button="{button}">'
+
+    return re.sub(r'<a\b[^>]*>', annotate, html), buttons
+
+
 def outputs():
     template = Template((ROOT/'src/layout.html').read_text(encoding='utf-8'))
     pages = json.loads((ROOT/'src/pages.json').read_text(encoding='utf-8'))
@@ -320,6 +343,13 @@ def outputs():
         version='20261202-belknop', body_class='detailpage', structured_data='', structured_data_script='', body=not_found_body,
         related='', regio_nav=regio_nav
     )
+    buttons = []
+    for name in list(result):
+        if name.endswith('.html'):
+            slug = '' if name == 'index.html' else name.removesuffix('.html')
+            result[name], page_buttons = annotate_contact_buttons(result[name], slug)
+            buttons.extend(page_buttons)
+    result['contact-buttons.js'] = '// Generated finite allowlist; no visitor data.\nexport const BUTTONS = ' + json.dumps(buttons) + ';\n'
     urls = [public_url(p['slug']) for p in pages]
     sitemap_urls = []
     for page, url in zip(pages, urls):
@@ -349,7 +379,7 @@ def main():
         if target.exists():
             parser.error('Deployment directory must not already exist; this prevents accidental overwrites.')
         # niet weghalen: Google Search Console-eigenaar
-        assets = ['google22a1454cad6f674b.html', '_redirects', 'style.css', 'nav.js', 'analytics-events.js', 'robots.txt', '.htaccess', 'jeroen.png', 'jeroen-720.png',
+        assets = ['_routes.json', 'google22a1454cad6f674b.html', '_redirects', 'style.css', 'nav.js', 'analytics-events.js', 'robots.txt', '.htaccess', 'jeroen.png', 'jeroen-720.png',
                   'jeroen-210.webp', 'jeroen-300.webp', 'jeroen-420.webp', 'jeroen-510.webp', 'jeroen-630.webp', 'jeroen-720.webp',
                   '_files/ugd/a467e1_485c7f11207647e3a05afcf4b5a87758.pdf']
         missing = [p for p in assets if not (ROOT/p).is_file()]
