@@ -4,7 +4,7 @@ De website is voor klanten. Behoud het bestaande logo, de lichte achtergrond, he
 
 ## Inhoud en bediening
 
-- De homepage-H1 is exact `De computer expert van Leidschendam: u belt, ik kom langs` (opdracht van 1 december 2026; `tools/check.py` bewaakt dit).
+- De homepage-H1 is exact `De computer expert van Leidschendam: u appt, ik kom langs` (keuze van Jeroen op 6 december 2026: zijn slogan van 1 december met "appt" in plaats van "belt", omdat WhatsApp het eerste contact is; `tools/check.py` bewaakt dit).
 - De homepage beantwoordt zelfstandig: kan Jeroen helpen, waar werkt hij, wat kost het en hoe neem ik contact op?
 - Hulpvragen en werkgebied op de homepage zijn gewone tekst. Geen klikbare kaarten, keuzewijzers, nepknoppen of hover-effecten op niet-interactieve inhoud.
 - Het zakelijke blok op de homepage is volledig leesbaar zonder door te klikken.
