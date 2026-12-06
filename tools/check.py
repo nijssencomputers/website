@@ -301,7 +301,7 @@ def main():
           'Regio menu must link the zakelijke IT-ondersteuning page')
     home=parses.get('/')
     if home:
-        check(home.h1==['De computer expert van Leidschendam: u belt, ik kom langs'],'Homepage H1 must match the approved 1 December brief')
+        check(home.h1==['De computer expert van Leidschendam: u appt, ik kom langs'],'Homepage H1 must match the headline Jeroen chose on 6 December 2026')
         homepage_html=(ROOT/'index.html').read_text()
         check('voorschoten' not in homepage_html.lower(), 'Homepage must not mention or link Voorschoten, including schema')
         business=next(x for x in home.json[0]['@graph'] if x.get('@type')=='LocalBusiness')
