@@ -64,6 +64,23 @@ def main():
         assert article(current)==article(before),('bestaande pagina-inhoud gewijzigd',name)
         assert head(current)==head(before),('head gewijzigd',name)
     for name in ['index.html','404.html']:
-        assert head((ROOT/name).read_text())==head(at_baseline(name).decode()),('head gewijzigd',name)
+        expected_head = head(at_baseline(name).decode())
+        if name == 'index.html':
+            # Approved homepage head only; preserve the full-head comparison and
+            # every other historical invariant, including WebPage.name.
+            old_title = 'Computer expert Leidschendam | Bel Jeroen: 06 24382361'
+            new_title = 'Computer expert Leidschendam | App of bel Jeroen: 06 24382361'
+            old_description = 'U belt, ik kom langs. Computerhulp voor particulieren en kleine bedrijven in Leidschendam en Voorburg. Sinds 2008. Particulier €60 per uur. Bel 06 24382361.'
+            new_description = 'U appt, ik kom langs. Computerhulp voor particulieren en klein mkb in Leidschendam en Voorburg. Sinds 2008. Particulier €60 per uur. App of bel 06 24382361.'
+            for old, new in [
+                ('<title>'+old_title+'</title>', '<title>'+new_title+'</title>'),
+                ('<meta name="description" content="'+old_description+'">', '<meta name="description" content="'+new_description+'">'),
+                ('<meta property="og:title" content="'+old_title+'">', '<meta property="og:title" content="'+new_title+'">'),
+                ('<meta property="og:description" content="'+old_description+'">', '<meta property="og:description" content="'+new_description+'">'),
+                ('"description": "'+old_description+'"', '"description": "'+new_description+'"'),
+            ]:
+                assert expected_head.count(old) == 1, ('verwachte homepage-headwaarde ontbreekt', old)
+                expected_head = expected_head.replace(old, new, 1)
+        assert head((ROOT/name).read_text())==expected_head,('head gewijzigd',name)
     print(json.dumps({'passed':True,'pairs':result,'detail_copy_and_shared_assets_unchanged':True},indent=2))
 if __name__=='__main__':main()
