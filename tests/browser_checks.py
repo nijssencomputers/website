@@ -74,17 +74,25 @@ def main():
                 response=load_page(page,slug)
                 if response:check(response.status==200,f'{slug} {width}: HTTP {response.status}')
                 if 'voorschoten' not in slug:
-                    call=page.locator('.mobile-call')
-                    check(call.count()==1,f'{slug}: exactly one mobile call action required')
-                    check(call.get_attribute('href')=='tel:+316'+'2438'+'2361',f'{slug}: mobile call phone differs')
-                    check(call.inner_text()=='Bel Jeroen · 06 24382361',f'{slug}: mobile call label differs')
+                    # One fixed bar on small screens: WhatsApp first, calling stays one tap away.
+                    bar=page.locator('.mobile-contact')
+                    check(bar.count()==1,f'{slug}: exactly one mobile contact bar required')
+                    links=bar.locator('a')
+                    check(links.evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==['https://wa.me/31624382361','tel:+316'+'2438'+'2361'],f'{slug}: mobile bar must offer WhatsApp first, then the telephone number')
+                    check(links.evaluate_all("els=>els.map(e=>e.textContent.trim())")==['WhatsApp','Bel 06 24382361'],f'{slug}: mobile bar labels differ')
+                    check(page.locator('.mobile-call').count()==1,f'{slug}: exactly one mobile call action required')
                     if width<=760:
-                        geometry=call.evaluate('''e=>{const r=e.getBoundingClientRect();return {position:getComputedStyle(e).position,bottom:innerHeight-r.bottom,w:r.width,h:r.height,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===e}}''')
-                        check(geometry['position']=='fixed' and abs(geometry['bottom']-12)<1 and geometry['hit'] and geometry['h']>=52,f'{slug} {width}: mobile call geometry {geometry}')
+                        geometry=bar.evaluate('''e=>{const r=e.getBoundingClientRect();return {position:getComputedStyle(e).position,bottom:innerHeight-r.bottom,left:r.left,right:innerWidth-r.right,
+                          links:[...e.querySelectorAll('a')].map(a=>{const q=a.getBoundingClientRect();return {h:q.height,w:q.width,hit:document.elementFromPoint(q.x+q.width/2,q.y+q.height/2)?.closest('a')===a,inside:q.left>=0&&q.right<=innerWidth+1}})}}''')
+                        check(geometry['position']=='fixed' and abs(geometry['bottom'])<1 and abs(geometry['left'])<1 and abs(geometry['right'])<1,f'{slug} {width}: mobile bar geometry {geometry}')
+                        check(len(geometry['links'])==2 and all(x['hit'] and x['inside'] and x['h']>=52 and x['w']>=44 for x in geometry['links']),f'{slug} {width}: mobile bar targets {geometry}')
+                        if width>=360:
+                            # Both actions share one row at common phone widths.
+                            check(len(set(round(y) for y in bar.locator('a').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().top)")))==1,f'{slug} {width}: mobile bar wraps to two rows')
                     else:
-                        check(not call.is_visible(),f'{slug}: mobile call visible on desktop')
+                        check(not bar.is_visible(),f'{slug}: mobile contact bar visible on desktop')
                 else:
-                    check(page.locator('.mobile-call').count()==0,f'{slug}: retained Voorschoten page received call action')
+                    check(page.locator('.mobile-contact, .mobile-call').count()==0,f'{slug}: retained Voorschoten page received the mobile bar')
                 data=page.evaluate('''() => {
                     const h=document.querySelector('h1');
                     return {width:document.documentElement.clientWidth, scroll:document.documentElement.scrollWidth,
@@ -115,6 +123,12 @@ def main():
                 if size['scroll']>size['width']+1:
                     size['nodes']=page.evaluate("() => [...document.querySelectorAll('body *')].filter(e=>{let r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)}).map(e=>({tag:e.tagName,cls:e.className,text:e.textContent.slice(0,40),right:e.getBoundingClientRect().right}))")
                 check(size['scroll']<=size['width']+1,f'{slug} {width} 200% text: horizontal overflow {size}')
+                if width<=760 and 'voorschoten' not in slug:
+                    # The fixed bar stays one compact row; it must not grow over the page with large text.
+                    bar_h=page.locator('.mobile-contact').evaluate('e=>e.getBoundingClientRect().height')
+                    check(bar_h<=100,f'{slug} {width} 200% text: mobile bar is {bar_h}px high')
+                    covered=page.evaluate('''()=>{scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});const a=document.querySelector('.footer-small a[href="/privacy"]');const r=a.getBoundingClientRect();const b=document.querySelector('.mobile-contact').getBoundingClientRect();return r.bottom>b.top+1}''')
+                    check(not covered,f'{slug} {width} 200% text: mobile bar covers the privacy link')
                 result['enlarged_text_cases']+=1
         # Disclosure navigation: keyboard, escape, same-page focus and resize.
         page.set_viewport_size({'width':390,'height':844})
