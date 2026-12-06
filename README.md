@@ -9,9 +9,10 @@ Bronbestanden:
 - `src/home.html`: inhoud van de homepage.
 - `src/pages.json`: inhoud van de bestaande vervolgpagina's.
 - `src/layout.html`: gedeelde kop, menu, metadata en voettekst.
-- `style.css`: vormgeving.
+- `style.css`: vormgeving, één ontwerp voor alle pagina's (december 2026). Contactvolgorde overal: WhatsApp, e-mail, telefoon; zie `AGENTS.md`.
+- `tools/build.py`: bevat ook het gedeelde contactblok, de contactknoppen in de kop en de mobiele contactbalk.
 - `nav.js`: alleen het mobiele menu.
-- `analytics-events.js`: uitsluitend anonieme dag/knop-telling voor bellen en WhatsApp; een klik is geen bevestigde aanvraag. Zie `docs/cookieloos-meten.md` voor beheer, privé-export en de verplichte controles vóór live.
+- `analytics-events.js`: uitsluitend anonieme dag/knop-telling voor bellen en WhatsApp (per pagina: `-1` kop, `-2` contactblok, `-3` mobiele balk; e-mail wordt niet geteld); een klik is geen bevestigde aanvraag. Zie `docs/cookieloos-meten.md` voor beheer, privé-export en de verplichte controles vóór live.
 
 Na een wijziging, vanuit de repository:
 

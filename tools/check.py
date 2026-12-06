@@ -65,6 +65,13 @@ def main():
         check(len(p.h1)==1,f.name+': expected one h1')
         check(not any(n>1 for n in Counter(p.ids).values()),f.name+': duplicate IDs')
         check('contact' in p.ids and 'main-content' in p.ids,f.name+': missing direct contact/skip target')
+        for t,a in p.nodes:
+            if t=='use':
+                check(a.get('href','').startswith('#') and a['href'][1:] in p.ids,f.name+': icon reference without symbol '+a.get('href',''))
+        # Cloudflare e-mail obfuscation breaks mailto links without JavaScript; every one must opt out.
+        # (Plain mailto links inside existing page copy are left as they were.)
+        check(text.count('<a href="mailto:info@nijssencomputers.nl" class=')==text.count('<!--email_off--><a href="mailto:info@nijssencomputers.nl" class='),f.name+': shared mail button without email_off')
+        check(text.count('<!--email_off-->')==text.count('<!--/email_off-->'),f.name+': unbalanced email_off')
         check(any(t=='html' and a.get('lang')=='nl' for t,a in p.nodes),f.name+': Dutch language')
         check(any(t=='img' and a.get('class')=='logo-img' and a.get('alt')=='Nijssen Computers' and 'static.wixstatic.com' in a.get('src','') for t,a in p.nodes),f.name+': existing logo must remain')
         check(p.nav==[('/#direct-hulp','Hulp'),('/#tarief','Tarieven'),('/#over-mij','Over mij'),('#contact','Contact'),('/#werkgebied','Regio')]+regio_nav_links(),f.name+': inconsistent navigation')

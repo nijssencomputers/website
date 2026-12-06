@@ -34,35 +34,36 @@ def main():
         # This is an anti-copy guard, not a ranking target or a word quota.
         assert percent<50,(a,b,percent)
         result.append({'a':a,'b':b,'smaller_set_overlap_pct':round(percent,2),'jaccard_pct':round(100*len(sets[a]&sets[b])/len(sets[a]|sets[b]),2)})
-    # This measurement brief permits only privacy-copy changes.
-    baseline='ab4096ea74b719cf39aa9bd9689358f1d0b1f6bd'
-    assigned={'privacy'}
-    old_pages=json.loads(subprocess.check_output(['git','show',baseline+':src/pages.json'],cwd=ROOT))
-    assert [p for p in pages if p['slug'] not in assigned]==[p for p in old_pages if p['slug'] not in assigned], 'Only privacy copy may change for measurement'
-    def without_measurement(html):
-        html=re.sub(r' data-contact-button="[^"]+"','',html)
-        html=re.sub(r'^  <script src="/analytics-events.js[^\n]*\n','',html,flags=re.M)
-        return re.sub(r'^  <!-- Optionele analytics uit:[^\n]*\n','',html,flags=re.M)
-    for name in ['src/home.html','index.html','nav.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','robots.txt']:
-        before=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)
-        actual=(ROOT/name).read_bytes()
-        if name.endswith('.html'):
-            assert without_measurement(actual.decode())==without_measurement(before.decode()),('inhoud gewijzigd',name)
-        else:
-            assert actual==before,('onbedoelde wijziging buiten meetopdracht',name)
+    # December 2026 redesign (WhatsApp first): layout, homepage source and the shared
+    # contact blocks changed; the text of the 18 detail pages did not. Guard exactly that.
+    baseline='f06c3efdf4c78cc3c8c61793bc7c9cb5df11a18f'
+    def at_baseline(name):
+        return subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)
+    assert (ROOT/'src/pages.json').read_bytes()==at_baseline('src/pages.json'), 'Detail page copy (src/pages.json) must stay equal to the pre-redesign main'
+    for name in ['nav.js','analytics-events.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','_routes.json','robots.txt','functions/api/contact-count.js']:
+        assert (ROOT/name).read_bytes()==at_baseline(name),('onbedoelde wijziging buiten herontwerp',name)
+    # Rendered detail pages: everything except the contact actions is equal to the baseline.
+    def article(html):
+        match=re.search(r'<main\b[^>]*>(.*?)</main>',html,re.S)
+        assert match is not None,'main ontbreekt'
+        text=match.group(1)
+        text=re.sub(r' data-contact-button="[^"]+"','',text)
+        text=re.sub(r'<section class="section-block contact-section" id="contact">.*?</section>','',text,flags=re.S)
+        text=re.sub(r'<div class="hero-actions">.*?</div>','',text,flags=re.S)
+        text=re.sub(r'<p class="hero-call">.*?</p>','',text,flags=re.S)
+        text=re.sub(r'<figure class="hero-portrait hero-side">.*?</figure>','',text,flags=re.S)
+        text=re.sub(r'<a class="mobile-call detail-call[^\n]+</a>|<div class="mobile-contact"[^\n]+</div>','',text)
+        text=re.sub(r'<div class="hero-copy">|</div>(?=\s*</section>)','',text)
+        return re.sub(r'\s+',' ',text).strip()
+    def head(html):
+        match=re.search(r'<head>(.*?)</head>',html,re.S)
+        return re.sub(r'\?v=[^"]+','',match.group(1))
     for page in pages:
-        if page['slug'] in assigned:
-            continue  # Privacy copy is explicitly updated by this brief.
         name=page['slug']+'.html'
-        before=without_measurement(subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT).decode())
-        current=without_measurement((ROOT/name).read_text())
-        if page.get('city')=='Voorschoten':
-            assert current==before,('behouden Voorschoten-inhoud gewijzigd',name)
-        def main(html):
-            html=re.sub(r'\n\n    <a class="mobile-call detail-call[^\n]+</a>', '', html)
-            match=re.search(r'<main\b[^>]*>(.*?)</main>',html,re.S)
-            assert match is not None, ('main ontbreekt',name)
-            return match.group(1)
-        assert main(current)==main(before),('bestaande pagina-inhoud gewijzigd',name)
-    print(json.dumps({'passed':True,'pairs':result,'detail_content_and_shared_assets_unchanged':True},indent=2))
+        before=at_baseline(name).decode(); current=(ROOT/name).read_text()
+        assert article(current)==article(before),('bestaande pagina-inhoud gewijzigd',name)
+        assert head(current)==head(before),('head gewijzigd',name)
+    for name in ['index.html','404.html']:
+        assert head((ROOT/name).read_text())==head(at_baseline(name).decode()),('head gewijzigd',name)
+    print(json.dumps({'passed':True,'pairs':result,'detail_copy_and_shared_assets_unchanged':True},indent=2))
 if __name__=='__main__':main()

@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://www.nijssencomputers.nl'
-VERSION = '20261201-bellen'
+VERSION = '20261206-whatsapp'
 TOWN_ORDER = ('Leidschendam', 'Voorburg', 'Voorschoten')
 SERVICE_ORDER = (
     ('computerhulp-aan-huis', 'Computerhulp aan huis'),
@@ -113,15 +113,56 @@ def render_regio_nav(pages=None):
     )
 
 
-CONTACT = '''    <section class="section-block contact-section" id="contact">
-      <h2>Contact met Jeroen</h2>
-      <p>Stuur een WhatsApp-bericht of bel. Vertel kort wat er speelt en in welke plaats u hulp zoekt.</p>
-      <div class="contact-options">
-        <a href="https://wa.me/31624382361" class="cta-button cta-whatsapp">WhatsApp Jeroen</a>
-        <a href="tel:+31624382361" class="cta-button cta-phone">Bel 06 2438 2361</a>
+WHATSAPP_URL = 'https://wa.me/31624382361'
+PHONE_URL = 'tel:+316' + '2438' + '2361'
+PHONE_TEXT = '06 24382361'
+MAIL_URL = 'mailto:info@nijssencomputers.nl'
+CONTACT_WHY = 'Ik werk alleen. Ben ik bij een klant aan het werk, dan kan ik de telefoon niet opnemen. Op een bericht reageer ik zodra ik kan.'
+
+
+def icon(name, size=24):
+    """Reference to the shared SVG sprite in src/layout.html (decorative)."""
+    return f'<svg class="icon" width="{size}" height="{size}" aria-hidden="true" focusable="false"><use href="#i-{name}"/></svg>'
+
+
+def render_hero_contact(indent='      '):
+    """WhatsApp first, e-mail next to it, the telephone number large but last."""
+    return (
+        f'{indent}<div class="hero-actions">\n'
+        f'{indent}  <a href="{WHATSAPP_URL}" class="cta-button cta-whatsapp">{icon("whatsapp")}<span>Stuur een WhatsApp</span></a>\n'
+        f'{indent}  <!--email_off--><a href="{MAIL_URL}" class="cta-button cta-mail">{icon("mail")}<span>Stuur een e-mail</span></a><!--/email_off-->\n'
+        f'{indent}</div>\n'
+        f'{indent}<p class="hero-call"><span class="hero-call-label">Bellen kan ook</span> <a href="{PHONE_URL}" class="phone-link">{icon("phone")}<strong>{PHONE_TEXT}</strong></a></p>'
+    )
+
+
+def render_contact(heading, intro, eyebrow=''):
+    """The one contact block of every page: WhatsApp, e-mail, then telephone."""
+    eyebrow_html = f'<p class="eyebrow">{escape(eyebrow)}</p>' if eyebrow else ''
+    return f'''    <section class="section-block contact-section" id="contact">
+      <div class="contact-intro">
+        <div class="contact-avatar"><img src="/jeroen-210.webp" alt="" width="210" height="238" loading="lazy" decoding="async"></div>
+        {eyebrow_html}<h2>{escape(heading)}</h2>
+        <p>{escape(intro)}</p>
+        <p class="contact-why">{escape(CONTACT_WHY)}</p>
       </div>
-      <p class="contact-email">Liever e-mail? <a href="mailto:info@nijssencomputers.nl">info@nijssencomputers.nl</a></p>
+      <div class="contact-options">
+        <a href="{WHATSAPP_URL}" class="cta-button cta-whatsapp contact-row">{icon("whatsapp", 28)}<span class="row-text"><strong>Stuur een WhatsApp</strong> <span>Mijn voorkeur · {PHONE_TEXT}</span></span></a>
+        <p class="contact-email"><!--email_off--><a href="{MAIL_URL}" class="contact-row">{icon("mail", 28)}<span class="row-text"><strong>Stuur een e-mail</strong> <span>info@nijssencomputers.nl</span></span></a><!--/email_off--></p>
+        <a href="{PHONE_URL}" class="cta-button cta-phone contact-row">{icon("phone", 28)}<span class="row-text"><strong>{PHONE_TEXT}</strong> <span>Bellen kan ook. Neem ik niet op, dan ben ik bij een klant.</span></span></a>
+      </div>
     </section>'''
+
+
+CONTACT = render_contact(
+    'Contact met Jeroen',
+    'Stuur het liefst een WhatsApp of e-mail. Vertel kort wat er speelt en in welke plaats u hulp zoekt. Een foto van het scherm of de foutmelding mag erbij.',
+)
+CONTACT_HOME = render_contact(
+    'Stuur mij een bericht, ik kom langs.',
+    'Vertel kort wat er aan de hand is. Dan spreken we af wanneer ik langskom.',
+    eyebrow='Zullen we het oplossen?',
+)
 
 
 def data_for(page):
@@ -204,13 +245,13 @@ def render_quotes(page=None):
 def render_body(page):
     parts = [f'''    <nav class="breadcrumb" aria-label="U bent hier"><a href="/">Startpagina</a><span aria-hidden="true">/</span><span>{escape(page.get('crumb') or page['heading'])}</span></nav>
     <section class="hero">
-      <h1>{escape(page['heading'])}</h1>
-      <p class="tagline">{escape(page['intro'])}</p>
-      <div class="hero-actions">
-        <a href="https://wa.me/31624382361" class="cta-button cta-whatsapp">WhatsApp Jeroen</a>
-        <a href="tel:+31624382361" class="cta-button cta-phone">Bel 06 2438 2361</a>
+      <div class="hero-copy">
+        <h1>{escape(page['heading'])}</h1>
+        <p class="tagline">{escape(page['intro'])}</p>
+{render_hero_contact('        ')}
+        <p class="hero-note">{escape(page['note'])}</p>
       </div>
-      <p class="hero-note">{escape(page['note'])}</p>
+      <figure class="hero-portrait hero-side"><div class="portrait-frame"><img src="/jeroen-420.webp" alt="Jeroen Nijssen" width="420" height="476" loading="lazy" decoding="async"></div></figure>
     </section>''']
     for heading, content in page['sections']:
         parts.append(f'    <section class="section-block article-section">\n      <h2>{escape(heading)}</h2>\n      {content}\n    </section>')
@@ -220,21 +261,28 @@ def render_body(page):
         parts.append(render_quotes(page))
     parts.append(CONTACT)
     if page.get('city') != 'Voorschoten':
-        parts.append(render_mobile_call())
+        parts.append(render_mobile_contact())
     return '\n\n'.join(parts)
 
 
-def render_mobile_call():
-    # Match the existing homepage call action; retained Voorschoten pages stay unchanged.
-    telephone = '+316' + '2438' + '2361'
-    return f'    <a class="mobile-call detail-call cta-button cta-phone" href="tel:{telephone}">Bel Jeroen · 06 24382361</a>'
+def render_mobile_contact():
+    # Fixed bar on small screens: WhatsApp first, calling stays one tap away.
+    # Retained Voorschoten pages do not get this bar.
+    return (
+        '    <div class="mobile-contact" role="group" aria-label="Direct contact">'
+        f'<a class="cta-button cta-whatsapp" href="{WHATSAPP_URL}">{icon("whatsapp")}<span>WhatsApp</span></a>'
+        f'<a class="cta-button cta-phone mobile-call" href="{PHONE_URL}"><span>Bel <span class="nowrap">{PHONE_TEXT}</span></span></a>'
+        '</div>'
+    )
 
 
 def render_404_body():
     return '''    <nav class="breadcrumb" aria-label="U bent hier"><a href="/">Startpagina</a><span aria-hidden="true">/</span><span>Pagina niet gevonden</span></nav>
     <section class="hero">
-      <h1>Deze pagina bestaat niet (meer)</h1>
-      <p class="tagline">De pagina die u zoekt is niet beschikbaar. Ga naar de homepage of kies een onderwerp.</p>
+      <div class="hero-copy">
+        <h1>Deze pagina bestaat niet (meer)</h1>
+        <p class="tagline">De pagina die u zoekt is niet beschikbaar. Ga naar de homepage of kies een onderwerp.</p>
+      </div>
     </section>
     <section class="section-block article-section" id="contact">
       <h2>Verder op weg</h2>
@@ -302,7 +350,13 @@ def outputs():
     result = {}
     for page in pages:
         home = not page['slug']
-        body = (ROOT/'src/home.html').read_text(encoding='utf-8').rstrip() if home else render_body(page)
+        if home:
+            body = (ROOT/'src/home.html').read_text(encoding='utf-8').rstrip()
+            body = (body.replace('{{HERO_CONTACT}}', render_hero_contact('        '))
+                    .replace('{{CONTACT_HOME}}', CONTACT_HOME)
+                    .replace('{{MOBILE_CONTACT}}', render_mobile_contact()))
+        else:
+            body = render_body(page)
         related = ''
         if home:
             related = (
@@ -329,18 +383,18 @@ def outputs():
             canonical=BASE+('/' if home else '/'+page['slug']),
             canonical_tag=f'<link rel="canonical" href="{BASE+('/' if home else '/'+page['slug'])}">',
             og_url_tag=f'<meta property="og:url" content="{BASE+('/' if home else '/'+page['slug'])}">',
-            robots_tag='', version=VERSION if home or page.get('city') == 'Voorschoten' else '20261202-belknop', body_class='homepage' if home else 'detailpage',
+            robots_tag='', version=VERSION, body_class='homepage' if home else 'detailpage no-bar' if page.get('city') == 'Voorschoten' else 'detailpage',
             structured_data=data_for(page), structured_data_script=f'<script type="application/ld+json">{data_for(page)}</script>', body=body, related=related, regio_nav=regio_nav)
         if home:
             # Keep existing town pages, but never link Voorschoten from the homepage.
             import re
             result[name] = re.sub(r'^.*<a href="/[^"\n]*voorschoten[^"\n]*">.*</a>\n', '', result[name], flags=re.M)
-    not_found_body = render_404_body() + '\n' + render_mobile_call()
+    not_found_body = render_404_body() + '\n' + render_mobile_contact()
     result['404.html'] = template.substitute(
         title='Pagina niet gevonden | Nijssen Computers',
         description='Deze pagina bestaat niet (meer). Ga naar de homepage of neem contact op met Nijssen Computers.',
         canonical='', canonical_tag='', og_url_tag='', robots_tag='<meta name="robots" content="noindex">',
-        version='20261202-belknop', body_class='detailpage', structured_data='', structured_data_script='', body=not_found_body,
+        version=VERSION, body_class='detailpage', structured_data='', structured_data_script='', body=not_found_body,
         related='', regio_nav=regio_nav
     )
     buttons = []
@@ -380,7 +434,7 @@ def main():
             parser.error('Deployment directory must not already exist; this prevents accidental overwrites.')
         # niet weghalen: Google Search Console-eigenaar
         assets = ['_routes.json', 'google22a1454cad6f674b.html', '_redirects', 'style.css', 'nav.js', 'analytics-events.js', 'robots.txt', '.htaccess', 'jeroen.png', 'jeroen-720.png',
-                  'jeroen-210.webp', 'jeroen-300.webp', 'jeroen-420.webp', 'jeroen-510.webp', 'jeroen-630.webp', 'jeroen-720.webp',
+                  'jeroen-210.webp', 'jeroen-300.webp', 'jeroen-420.webp', 'jeroen-510.webp', 'jeroen-630.webp', 'jeroen-720.webp', 'jeroen-960.webp',
                   '_files/ugd/a467e1_485c7f11207647e3a05afcf4b5a87758.pdf']
         missing = [p for p in assets if not (ROOT/p).is_file()]
         if missing:
