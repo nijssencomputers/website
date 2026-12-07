@@ -66,8 +66,8 @@ def main():
     for name in ['index.html','404.html']:
         expected_head = head(at_baseline(name).decode())
         if name == 'index.html':
-            # Approved homepage head only; preserve the full-head comparison and
-            # every other historical invariant, including WebPage.name.
+            # Approved homepage metadata, including WebPage.name; preserve the
+            # full-head comparison and every other historical invariant.
             old_title = 'Computer expert Leidschendam | Bel Jeroen: 06 24382361'
             new_title = 'Computer expert Leidschendam | App of bel Jeroen: 06 24382361'
             old_description = 'U belt, ik kom langs. Computerhulp voor particulieren en kleine bedrijven in Leidschendam en Voorburg. Sinds 2008. Particulier €60 per uur. Bel 06 24382361.'
@@ -77,6 +77,7 @@ def main():
                 ('<meta name="description" content="'+old_description+'">', '<meta name="description" content="'+new_description+'">'),
                 ('<meta property="og:title" content="'+old_title+'">', '<meta property="og:title" content="'+new_title+'">'),
                 ('<meta property="og:description" content="'+old_description+'">', '<meta property="og:description" content="'+new_description+'">'),
+                ('"name": "'+old_title+'"', '"name": "'+new_title+'"'),
                 ('"description": "'+old_description+'"', '"description": "'+new_description+'"'),
             ]:
                 assert expected_head.count(old) == 1, ('verwachte homepage-headwaarde ontbreekt', old)
