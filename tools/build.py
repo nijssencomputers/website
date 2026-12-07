@@ -344,8 +344,8 @@ def outputs():
     template = Template((ROOT/'src/layout.html').read_text(encoding='utf-8'))
     pages = json.loads((ROOT/'src/pages.json').read_text(encoding='utf-8'))
     content_pages = list(pages)
-    pages.insert(0, {'slug': '', 'title': 'Computer expert Leidschendam | Bel Jeroen: 06 24382361',
-        'description': 'U belt, ik kom langs. Computerhulp voor particulieren en kleine bedrijven in Leidschendam en Voorburg. Sinds 2008. Particulier €60 per uur. Bel 06 24382361.'})
+    pages.insert(0, {'slug': '', 'title': 'Computer expert Leidschendam | App of bel Jeroen: 06 24382361',
+        'description': 'U appt, ik kom langs. Computerhulp voor particulieren en klein mkb in Leidschendam en Voorburg. Sinds 2008. Particulier €60 per uur. App of bel 06 24382361.'})
     regio_nav = render_regio_nav(content_pages)
     result = {}
     for page in pages:
