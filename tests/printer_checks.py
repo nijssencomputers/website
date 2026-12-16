@@ -2,8 +2,11 @@
 """Regressie: printerpagina's houden nuttige verschillende inhoud en vaste bedrijfsfeiten."""
 from pathlib import Path
 from html.parser import HTMLParser
-import itertools,json,re,subprocess
+import itertools,json,re,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from tools.build import render_faq
+A4_FAQ_PAGES={'computerhulp-aan-huis-leidschendam','computerhulp-aan-huis-voorburg','printer-hulp-voorburg'}
 class MainText(HTMLParser):
     def __init__(self):
         super().__init__(); self.main=False;self.skip=0;self.text=[]
@@ -39,7 +42,16 @@ def main():
     baseline='f06c3efdf4c78cc3c8c61793bc7c9cb5df11a18f'
     def at_baseline(name):
         return subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)
-    assert (ROOT/'src/pages.json').read_bytes()==at_baseline('src/pages.json'), 'Detail page copy (src/pages.json) must stay equal to the pre-redesign main'
+    # A4 explicitly adds only FAQs on these three pages. Keep every other field
+    # and page exactly equal to the pre-redesign copy. faq_checks.py checks the
+    # new source text, visible content and JSON-LD independently.
+    preserved=[]
+    for page in pages:
+        copy=dict(page)
+        if page['slug'] in A4_FAQ_PAGES:
+            assert 4<=len(copy.pop('faq'))<=5, ('A4 FAQ count',page['slug'])
+        preserved.append(copy)
+    assert preserved==json.loads(at_baseline('src/pages.json')), 'Only the three approved A4 FAQ additions may change detail page copy'
     for name in ['nav.js','analytics-events.js','jeroen.png','jeroen-720.png','.htaccess','_redirects','_routes.json','robots.txt','functions/api/contact-count.js']:
         assert (ROOT/name).read_bytes()==at_baseline(name),('onbedoelde wijziging buiten herontwerp',name)
     # Rendered detail pages: everything except the contact actions is equal to the baseline.
@@ -61,8 +73,20 @@ def main():
     for page in pages:
         name=page['slug']+'.html'
         before=at_baseline(name).decode(); current=(ROOT/name).read_text()
-        assert article(current)==article(before),('bestaande pagina-inhoud gewijzigd',name)
-        assert head(current)==head(before),('head gewijzigd',name)
+        if page['slug'] in A4_FAQ_PAGES:
+            faq_html=render_faq(page)
+            assert current.count(faq_html)==1, ('A4 FAQ exact eenmaal zichtbaar',name)
+            assert article(current.replace(faq_html,''))==article(before),('bestaande pagina-inhoud gewijzigd buiten A4 FAQ',name)
+            def without_faq_schema(html):
+                def replace(match):
+                    graph=json.loads(match.group(1))
+                    graph['@graph']=[node for node in graph['@graph'] if node.get('@type')!='FAQPage']
+                    return '<script type="application/ld+json">'+json.dumps(graph,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+                return re.sub(r'<script type="application/ld\+json">(.*?)</script>',replace,html,flags=re.S)
+            assert head(without_faq_schema(current))==head(before),('head gewijzigd buiten A4 FAQ-schema',name)
+        else:
+            assert article(current)==article(before),('bestaande pagina-inhoud gewijzigd',name)
+            assert head(current)==head(before),('head gewijzigd',name)
     for name in ['index.html','404.html']:
         expected_head = head(at_baseline(name).decode())
         if name == 'index.html':

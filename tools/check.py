@@ -85,6 +85,9 @@ def main():
             check('LocalBusiness' in types,f.name+': missing LocalBusiness')
             check(types.count('LocalBusiness')==1,f.name+': duplicate LocalBusiness in JSON-LD')
             faq_limits = {
+                'computerhulp-aan-huis-leidschendam': (4, 5),
+                'computerhulp-aan-huis-voorburg': (4, 5),
+                'printer-hulp-voorburg': (4, 5),
                 'printer-hulp-leidschendam': (5, 6),
                 'laptop-traag-leidschendam': (5, 8),
                 'laptop-traag-voorschoten': (5, 8),
@@ -98,6 +101,9 @@ def main():
                 'virus-verwijderen-voorburg': (6, 10),
             }
             related_by_page = {
+                'computerhulp-aan-huis-leidschendam': ('/printer-hulp-leidschendam', '/wifi-netwerk-hulp-leidschendam', '/laptop-traag-leidschendam'),
+                'computerhulp-aan-huis-voorburg': ('/printer-hulp-voorburg', '/wifi-netwerk-hulp-voorburg', '/laptop-traag-voorburg'),
+                'printer-hulp-voorburg': ('/computerhulp-aan-huis-voorburg', '/wifi-netwerk-hulp-voorburg'),
                 'computer-laptop-reparatie-leidschendam-voorburg': ('/computerhulp-aan-huis-leidschendam','/computerhulp-aan-huis-voorburg','/laptop-traag-leidschendam','/laptop-traag-voorburg','/wifi-netwerk-hulp-leidschendam','/wifi-netwerk-hulp-voorburg','/contact','/virus-verwijderen-voorburg'),
                 'laptop-traag-voorburg': ('/computerhulp-aan-huis-voorburg','/wifi-netwerk-hulp-voorburg','/computer-laptop-reparatie-leidschendam-voorburg','/laptop-traag-leidschendam','/contact','/virus-verwijderen-voorburg'),
                 'mkb-it-beheer-leidschendam-voorburg': ('/computerhulp-aan-huis-leidschendam','/wifi-netwerk-hulp-leidschendam','/computer-laptop-reparatie-leidschendam-voorburg','/contact'),
