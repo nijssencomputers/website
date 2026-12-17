@@ -55,7 +55,29 @@
         "IT-ondersteuning voor bedrijven"
       ]
     ],
-    "note": "Particulier: €60 per uur, afgerekend per half uur."
+    "note": "Particulier: €60 per uur, afgerekend per half uur.",
+    "faq": [
+      [
+        "Komt u echt bij mij thuis in Leidschendam?",
+        "Ja. Ik kom op afspraak bij u thuis in Leidschendam. U appt wat er speelt, dan spreken we af wanneer ik langskom. U hoeft uw computer niet naar een winkel te brengen."
+      ],
+      [
+        "Wat kost computerhulp aan huis?",
+        "Voor particulieren is het tarief €60 per uur, afgerekend per half uur. Voor bedrijven is het €90 per uur ex. btw, afgerekend per uur."
+      ],
+      [
+        "Hoe snel kunt u langskomen?",
+        "Stuur het liefst een WhatsApp-bericht met uw probleem en dat u in Leidschendam woont. Ik bespreek met u wanneer ik kan komen. Ik beloof geen vaste aanrijdtijd."
+      ],
+      [
+        "Wat als mijn computer niet meer te repareren is?",
+        "Ik onderzoek eerst het probleem en leg uit wat ik zie. Als reparatie niet mogelijk of niet zinvol is, bespreek ik dat met u en geef ik advies over de volgende stap. Ik beloof vooraf geen herstel."
+      ],
+      [
+        "Helpt u ook kleine bedrijven in Leidschendam?",
+        "Ja. Ik kom op afspraak op uw bedrijf voor computers, e-mail, Microsoft 365, printers, wifi en back-ups. U heeft rechtstreeks contact met mij, Jeroen Nijssen."
+      ]
+    ]
   },
   {
     "slug": "computerhulp-aan-huis-voorburg",
@@ -101,7 +123,29 @@
         "Virus verwijderen in Voorburg"
       ]
     ],
-    "note": "Particulier: €60 per uur, afgerekend per half uur."
+    "note": "Particulier: €60 per uur, afgerekend per half uur.",
+    "faq": [
+      [
+        "Komt u bij mij thuis in Voorburg voor computerhulp?",
+        "Ja. Ik kom op afspraak bij u thuis in Voorburg. U appt wat u nodig heeft, dan spreken we af. Ik help bijvoorbeeld met een nieuwe computer, bestanden overzetten of een printer die niet werkt."
+      ],
+      [
+        "Wat kost computerhulp aan huis in Voorburg?",
+        "Voor particulieren is het tarief €60 per uur, afgerekend per half uur. Voor bedrijven is het €90 per uur ex. btw, afgerekend per uur."
+      ],
+      [
+        "Wanneer kunt u bij mij in Voorburg langskomen?",
+        "Stuur het liefst een WhatsApp-bericht met wat er speelt en vermeld Voorburg. Dan bespreek ik met u wanneer een afspraak mogelijk is. Ik beloof geen vaste aanrijdtijd."
+      ],
+      [
+        "Wat als repareren niet meer mogelijk is?",
+        "Ik kijk eerst wat er misgaat en bespreek of onderhoud, reparatie of vervanging zinvol is. Is herstel niet mogelijk, dan zeg ik dat en geef ik advies over de volgende stap. Ik beloof vooraf geen herstel."
+      ],
+      [
+        "Kunt u ook op mijn kleine bedrijf helpen?",
+        "Ja. Ik help ook kleine bedrijven in Voorburg, op afspraak op locatie. Denk aan werkplekken, e-mail, Microsoft 365, printers, wifi en back-ups. U spreekt rechtstreeks met mij, Jeroen Nijssen."
+      ]
+    ]
   },
   {
     "slug": "computerhulp-aan-huis-voorschoten",
@@ -486,7 +530,29 @@
         "Andere computerhulp in Voorburg"
       ]
     ],
-    "note": "Particulier: €60 per uur, afgerekend per half uur."
+    "note": "Particulier: €60 per uur, afgerekend per half uur.",
+    "faq": [
+      [
+        "Komt u aan huis voor mijn printer in Voorburg?",
+        "Ja. Ik kom op afspraak bij u thuis in Voorburg. Ik onderzoek de foutmelding, verbinding en printerinstellingen en help met installeren, printen en scannen. U appt wat er speelt, dan spreken we af."
+      ],
+      [
+        "Wat kost printerhulp aan huis?",
+        "Voor particulieren is het tarief €60 per uur, afgerekend per half uur. Voor bedrijven is het €90 per uur ex. btw, afgerekend per uur."
+      ],
+      [
+        "Hoe snel kunt u voor mijn printer langskomen?",
+        "Stuur het liefst een WhatsApp-bericht met de melding die u ziet en vermeld Voorburg. Het printermodel of een foto van de melding helpt. Ik bespreek met u wanneer ik kan komen; ik beloof geen vaste aanrijdtijd."
+      ],
+      [
+        "Wat als mijn printer niet meer te repareren is?",
+        "Ik kijk eerst of het aan de verbinding, instellingen of het apparaat zelf ligt. Als herstel niet mogelijk of niet zinvol is, bespreek ik dat met u en geef ik advies over de volgende stap. Ik beloof vooraf geen herstel."
+      ],
+      [
+        "Helpt u ook met de printer op een klein bedrijf?",
+        "Ja. Ik kom op afspraak bij kleine bedrijven in Voorburg voor printerproblemen op de werkplek. Ik onderzoek de aansluiting en printersoftware en kijk wat uw printer ondersteunt."
+      ]
+    ]
   },
   {
     "slug": "wifi-netwerk-hulp-voorburg",
